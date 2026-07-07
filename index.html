@@ -3,145 +3,123 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>おうち省エネ診断 — かんたん光熱費シミュレーター</title>
+<title>おうち省エネ診断 — 光熱費&3Dシミュレーター</title>
 <style>
 /* ================================================================
-   おうち省エネ診断 — デザイントークン
-   和紙 × 墨 × 朱(浮世絵パレット)。カードやグラデに頼らない
-   罫線と余白の編集デザイン。角丸なし。
+   おうち省エネ診断 v2 — デザイントークン
+   白バック × 墨 × 太陽オレンジ。罫線と余白の編集デザイン、角丸なし。
    ================================================================ */
 :root{
-  --paper:      #f4ebd8;   /* 和紙 */
-  --paper-deep: #eadfc6;
-  --paper-dim:  #e3d7ba;
-  --ink:        #1f1d18;   /* 墨 */
-  --ink-mid:    #6b6353;
-  --ink-faint:  #a89e88;
-  --vermilion:  #a83232;   /* 朱 — 「おトク」と選択中にだけ使う */
-  --indigo:     #3a5a7a;   /* 藍 — 断熱・冷房の意味色 */
-  --ochre:      #b08a3e;   /* 黄土 — 給湯の意味色 */
+  --bg:        #ffffff;
+  --bg-warm:   #f7f6f2;   /* セクションの下地 */
+  --ink:       #26241f;   /* 墨 */
+  --mid:       #6f6a60;
+  --line:      #e5e2da;
+  --accent:    #c24a18;   /* 太陽オレンジ — 選択・おトク・確定(白文字とAA確保) */
+  --indigo:    #3f5f7f;   /* 藍 — 断熱・冷房の意味色 */
+  --ochre:     #b08a3e;   /* 黄土 — 給湯 */
 
   --font-display: "Yu Mincho","YuMincho","Hiragino Mincho ProN","BIZ UDMincho",serif;
   --font-body: "Yu Gothic Medium","Yu Gothic","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
   --font-mono: "Consolas","Menlo","Osaka-Mono","MS Gothic",monospace;
 
   --hairline: 1px solid var(--ink);
-  --hairline-soft: 1px solid var(--ink-faint);
+  --rule: 1px solid var(--line);
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 html{scroll-behavior:smooth;}
 body{
   font-family:var(--font-body);
-  background:var(--paper);
+  background:var(--bg);
   color:var(--ink);
-  font-size:15px;
-  line-height:1.6;
+  font-size:16px;
+  line-height:1.65;
   -webkit-font-smoothing:antialiased;
 }
-/* 紙の粒子 */
-body::before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  mix-blend-mode:multiply;
-}
-button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;font-size:inherit;}
 select,input{font-family:inherit;color:inherit;}
 
-.wrap{max-width:1180px;margin:0 auto;padding:0 28px;}
+.wrap{max-width:1220px;margin:0 auto;padding:0 32px;}
 
 /* ---------- ヘッダー ---------- */
-header{padding:34px 0 20px;border-bottom:2px solid var(--ink);}
-header .wrap{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;}
+header{padding:38px 0 22px;border-bottom:2px solid var(--ink);}
+header .wrap{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap;}
 .eyebrow{
-  font-family:var(--font-mono);font-size:.68rem;letter-spacing:.18em;
-  color:var(--ink-mid);text-transform:uppercase;
+  font-family:var(--font-mono);font-size:.72rem;letter-spacing:.2em;
+  color:var(--mid);text-transform:uppercase;
 }
 h1{
   font-family:var(--font-display);font-weight:600;
-  font-size:clamp(1.6rem,3.4vw,2.3rem);letter-spacing:.06em;line-height:1.1;
+  font-size:clamp(1.7rem,3.4vw,2.4rem);letter-spacing:.06em;line-height:1.1;
 }
-h1 .accent{color:var(--vermilion);}
-header .tagline{font-size:.8rem;color:var(--ink-mid);margin-left:auto;}
+h1 .accent{color:var(--accent);}
+header .tagline{font-size:.95rem;color:var(--mid);margin-left:auto;}
 
 /* ---------- 基本設定バー ---------- */
-.basics{border-bottom:var(--hairline);background:var(--paper-deep);}
-.basics .wrap{
-  display:flex;gap:0;flex-wrap:wrap;
-}
-.basic{
-  padding:14px 22px 16px 0;margin-right:22px;
-  border-right:var(--hairline-soft);
-}
+.basics{border-bottom:var(--rule);background:var(--bg-warm);}
+.basics .wrap{display:flex;gap:0;flex-wrap:wrap;}
+.basic{padding:16px 26px 18px 0;margin-right:26px;border-right:var(--rule);}
 .basic:last-child{border-right:none;margin-right:0;}
 .basic .label{
-  font-family:var(--font-mono);font-size:.66rem;letter-spacing:.16em;
-  color:var(--ink-mid);display:block;margin-bottom:6px;
+  font-family:var(--font-mono);font-size:.72rem;letter-spacing:.16em;
+  color:var(--mid);display:block;margin-bottom:7px;
 }
 .basic select{
   border:none;border-bottom:var(--hairline);background:transparent;
-  font-size:1rem;padding:2px 4px 2px 0;cursor:pointer;font-family:var(--font-display);
+  font-size:1.1rem;padding:2px 4px 3px 0;cursor:pointer;font-family:var(--font-display);
 }
 .region-badge{
-  font-family:var(--font-mono);font-size:.7rem;color:var(--paper);
-  background:var(--indigo);padding:2px 7px;margin-left:8px;vertical-align:2px;
+  font-family:var(--font-mono);font-size:.78rem;color:#fff;
+  background:var(--indigo);padding:2px 8px;margin-left:8px;vertical-align:2px;
 }
-.basic input[type=range]{
-  width:150px;accent-color:var(--vermilion);vertical-align:middle;
-}
-.basic .value{font-family:var(--font-display);font-size:1.15rem;margin-left:8px;}
-.basic .value small{font-size:.7rem;color:var(--ink-mid);font-family:var(--font-body);}
+.basic input[type=range]{width:160px;accent-color:var(--accent);vertical-align:middle;}
+.basic .value{font-family:var(--font-display);font-size:1.3rem;margin-left:8px;}
+.basic .value small{font-size:.78rem;color:var(--mid);font-family:var(--font-body);}
 .toggle-group{display:inline-flex;border:var(--hairline);}
-.toggle-group button{
-  padding:4px 14px;font-size:.85rem;border-right:var(--hairline);
-}
+.toggle-group button{padding:6px 16px;font-size:.95rem;border-right:var(--hairline);}
 .toggle-group button:last-child{border-right:none;}
-.toggle-group button.on{background:var(--ink);color:var(--paper);}
-.family-row{display:inline-flex;gap:2px;align-items:flex-end;}
-.family-row button{padding:2px 1px;opacity:.45;transition:opacity .15s;}
+.toggle-group button.on{background:var(--ink);color:#fff;}
+.family-row{display:inline-flex;gap:3px;align-items:flex-end;}
+.family-row button{padding:2px 2px;opacity:.4;transition:opacity .15s;}
 .family-row button.on{opacity:1;}
 .family-row svg{display:block;}
 .era-row{display:inline-flex;flex-wrap:wrap;}
 .era-row button{
-  font-size:.8rem;padding:4px 11px;border:var(--hairline);border-left:none;
+  font-size:.92rem;padding:6px 13px;border:var(--hairline);border-left:none;
   font-family:var(--font-mono);letter-spacing:.02em;
 }
 .era-row button:first-child{border-left:var(--hairline);}
-.era-row button.on{background:var(--vermilion);color:var(--paper);border-color:var(--vermilion);}
+.era-row button.on{background:var(--accent);color:#fff;border-color:var(--accent);}
 
 /* ---------- メイン ---------- */
 main .wrap{
-  display:grid;grid-template-columns:1fr 375px;gap:48px;
-  padding-top:30px;padding-bottom:70px;align-items:start;
+  display:grid;grid-template-columns:1fr 400px;gap:52px;
+  padding-top:32px;padding-bottom:80px;align-items:start;
 }
 .stage{min-width:0;}
-.hint-line{
-  display:flex;align-items:center;gap:10px;margin-bottom:4px;
-}
+.hint-line{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
 .hint-line .mark{
-  width:17px;height:17px;border:2px solid var(--vermilion);border-radius:50%;
+  width:18px;height:18px;border:2px solid var(--accent);border-radius:50%;
   position:relative;flex:none;
 }
-.hint-line .mark::after{
-  content:"";position:absolute;inset:4px;background:var(--vermilion);border-radius:50%;
-}
-.hint-line span{font-size:.85rem;color:var(--ink-mid);}
+.hint-line .mark::after{content:"";position:absolute;inset:4px;background:var(--accent);border-radius:50%;}
+.hint-line span{font-size:.95rem;color:var(--mid);}
 
 #house{width:100%;height:auto;display:block;}
 #house > :not(.zone){pointer-events:none;} /* 装飾はタップを奪わない */
 
-/* 家のタップ領域 */
 .zone{cursor:pointer;}
 .zone .hit{fill:transparent;stroke:transparent;stroke-width:2;transition:stroke .15s;}
-.zone:hover .hit,.zone:focus-visible .hit{stroke:var(--vermilion);stroke-dasharray:4 3;}
+.zone:hover .hit,.zone:focus-visible .hit{stroke:var(--accent);stroke-dasharray:4 3;}
 .zone:focus-visible{outline:none;}
-.zone.sel .hit{stroke:var(--vermilion);stroke-width:2.5;stroke-dasharray:none;fill:rgba(168,50,50,.06);}
+.zone.sel .hit{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:none;fill:rgba(212,85,31,.05);}
 .tapdot{pointer-events:none;}
 .tapdot .ring{
-  fill:none;stroke:var(--vermilion);stroke-width:2;
+  fill:none;stroke:var(--accent);stroke-width:2;
   transform-origin:center;transform-box:fill-box;
   animation:pulse 2.4s ease-out infinite;
 }
-.tapdot .core{fill:var(--vermilion);}
+.tapdot .core{fill:var(--accent);}
 @keyframes pulse{
   0%{transform:scale(.75);opacity:1;}
   70%{transform:scale(1.5);opacity:0;}
@@ -152,127 +130,257 @@ main .wrap{
 .part-chips{display:none;}
 
 /* ---------- 部位シート ---------- */
-.sheet{border-top:2px solid var(--ink);margin-top:14px;padding-top:14px;min-height:180px;}
-.sheet-head{display:flex;align-items:baseline;gap:14px;margin-bottom:12px;}
-.sheet-head h2{font-family:var(--font-display);font-size:1.25rem;font-weight:600;letter-spacing:.05em;}
-.sheet-head .sub{font-size:.78rem;color:var(--ink-mid);}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:10px;}
+.sheet{border-top:2px solid var(--ink);margin-top:16px;padding-top:16px;min-height:190px;}
+.sheet-head{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;flex-wrap:wrap;}
+.sheet-head h2{font-family:var(--font-display);font-size:1.45rem;font-weight:600;letter-spacing:.05em;}
+.sheet-head .sub{font-size:.9rem;color:var(--mid);}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
 .card{
-  border:var(--hairline-soft);padding:10px 8px 9px;text-align:center;
-  background:var(--paper);transition:border-color .15s,background .15s;
-  display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;
+  border:var(--rule);padding:13px 10px 11px;text-align:center;
+  background:var(--bg);transition:border-color .15s;
+  display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;
 }
 .card:hover{border-color:var(--ink);}
-.card.sel{border:2px solid var(--vermilion);padding:9px 7px 8px;}
+.card.sel{border:2px solid var(--accent);padding:12px 9px 10px;}
 .card.sel::after{
-  content:"いま";position:absolute;top:-9px;right:-7px;
-  background:var(--vermilion);color:var(--paper);
-  font-size:.62rem;padding:1px 7px;letter-spacing:.1em;
+  content:"いま";position:absolute;top:-10px;right:-8px;
+  background:var(--accent);color:#fff;
+  font-size:.72rem;padding:1px 8px;letter-spacing:.1em;
 }
-.card .pict{height:52px;display:flex;align-items:center;}
-.card .name{font-size:.84rem;font-weight:bold;line-height:1.3;}
-.card .spec{font-family:var(--font-mono);font-size:.66rem;color:var(--ink-mid);}
-.card .delta{font-family:var(--font-mono);font-size:.78rem;margin-top:2px;min-height:1.2em;}
-.card .delta.save{color:var(--vermilion);font-weight:bold;}
-.card .delta.up{color:var(--ink-mid);}
-.card .delta.now{color:var(--ink-mid);}
-.sheet-empty{
-  display:flex;align-items:center;gap:16px;padding:22px 4px;color:var(--ink-mid);
+.card .pict{height:54px;display:flex;align-items:center;}
+.card .name{font-size:.98rem;font-weight:bold;line-height:1.35;}
+.card .spec{font-size:.8rem;color:var(--mid);}
+.card .delta{font-family:var(--font-mono);font-size:.88rem;margin-top:2px;min-height:1.25em;}
+.card .delta.save{color:var(--accent);font-weight:bold;}
+.card .delta.up{color:var(--mid);}
+.card .delta.now{color:var(--mid);}
+/* くわしく設定(ホームズ君ライクな詳細仕様) */
+.adv{border-top:var(--rule);margin-top:14px;padding-top:10px;}
+.adv-toggle{
+  font-size:.88rem;color:var(--mid);padding:6px 2px;
+  border-bottom:1px dotted var(--mid);
 }
+.adv-toggle:hover{color:var(--ink);border-color:var(--ink);}
+.adv-toggle.active{color:var(--accent);border-color:var(--accent);font-weight:bold;}
+.adv-body{margin-top:12px;display:flex;flex-direction:column;gap:10px;}
+.adv-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.adv-row .adv-label{
+  font-family:var(--font-mono);font-size:.7rem;letter-spacing:.12em;color:var(--mid);
+  min-width:5.5em;
+}
+.adv-chip{border:var(--rule);padding:6px 12px;font-size:.88rem;}
+.adv-chip:hover{border-color:var(--ink);}
+.adv-chip.sel{border:2px solid var(--accent);padding:5px 11px;}
+.adv-row input[type=range]{width:180px;accent-color:var(--accent);}
+.adv-u{font-family:var(--font-mono);font-size:.88rem;}
+.adv-u b{color:var(--indigo);}
+.adv-reset{font-size:.8rem;color:var(--mid);text-decoration:underline;text-underline-offset:.25em;}
+
+.sheet-empty{display:flex;align-items:center;gap:18px;padding:24px 4px;color:var(--mid);}
 .sheet-empty svg{flex:none;}
-.sheet-empty p{font-size:.95rem;max-width:24em;}
+.sheet-empty p{font-size:1.05rem;max-width:26em;}
 
 /* ---------- めざす姿 ---------- */
-.goals{margin-top:26px;border-top:var(--hairline-soft);padding-top:14px;}
+.goals{margin-top:28px;border-top:var(--rule);padding-top:16px;}
 .goals .label{
-  font-family:var(--font-mono);font-size:.66rem;letter-spacing:.16em;color:var(--ink-mid);
-  display:block;margin-bottom:8px;
+  font-family:var(--font-mono);font-size:.72rem;letter-spacing:.16em;color:var(--mid);
+  display:block;margin-bottom:10px;
 }
-.goals .row{display:flex;flex-wrap:wrap;gap:8px;}
+.goals .row{display:flex;flex-wrap:wrap;gap:9px;}
 .goals button{
-  border:var(--hairline);padding:6px 16px;font-size:.85rem;
+  border:var(--hairline);padding:8px 18px;font-size:.95rem;
   transition:background .15s,color .15s;
 }
-.goals button:hover{background:var(--ink);color:var(--paper);}
-.goals button .g-delta{
-  display:block;font-family:var(--font-mono);font-size:.64rem;color:var(--ink-mid);
-}
-.goals button:hover .g-delta{color:var(--paper-dim);}
+.goals button:hover{background:var(--ink);color:#fff;}
+.goals button .g-delta{display:block;font-family:var(--font-mono);font-size:.72rem;color:var(--mid);}
+.goals button:hover .g-delta{color:#d8d4cb;}
 
 /* ---------- 結果パネル ---------- */
-.results{
-  position:sticky;top:18px;
-  border-left:2px solid var(--ink);padding-left:30px;
-}
-.results .block{padding:14px 0 18px;border-bottom:var(--hairline-soft);}
+.results{position:sticky;top:20px;border-left:2px solid var(--ink);padding-left:32px;}
+.results .block{padding:15px 0 19px;border-bottom:var(--rule);}
 .results .block:first-child{padding-top:2px;}
 .results .block:last-child{border-bottom:none;}
 .cost-big{
   font-family:var(--font-display);font-weight:600;
-  font-size:clamp(2.6rem,4.5vw,3.4rem);line-height:1;letter-spacing:-.01em;
+  font-size:clamp(2.8rem,4.6vw,3.6rem);line-height:1;letter-spacing:-.01em;
   font-feature-settings:"tnum";white-space:nowrap;
 }
-.cost-big small{font-size:1rem;letter-spacing:.1em;margin-left:4px;}
-.cost-sub{font-size:.8rem;color:var(--ink-mid);margin-top:4px;font-family:var(--font-mono);}
-.delta-pill{margin-top:10px;font-size:.9rem;}
-.delta-pill b{color:var(--vermilion);font-family:var(--font-mono);font-size:1.05rem;}
-.delta-pill.worse b{color:var(--ink-mid);}
-.grade-line{display:flex;align-items:baseline;gap:12px;}
-.grade-badge{
-  font-family:var(--font-display);font-size:1.5rem;font-weight:600;letter-spacing:.04em;
+.cost-big small{font-size:1.05rem;letter-spacing:.1em;margin-left:4px;}
+.cost-sub{font-size:.92rem;color:var(--mid);margin-top:5px;font-family:var(--font-mono);}
+.delta-pill{margin-top:10px;font-size:1rem;}
+.delta-pill b{color:var(--accent);font-family:var(--font-mono);font-size:1.15rem;}
+.delta-pill.worse b{color:var(--mid);}
+.btn-3d{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;margin-top:16px;padding:14px 18px;
+  background:var(--accent);color:#fff;font-size:1.1rem;font-weight:bold;
+  letter-spacing:.08em;transition:background .15s;
 }
-.grade-badge .num{color:var(--indigo);font-size:2rem;}
-.ua-mono{font-family:var(--font-mono);font-size:.72rem;color:var(--ink-mid);}
+.btn-3d:hover{background:#a53c12;}
+.btn-3d small{font-weight:normal;font-size:.78rem;opacity:.85;letter-spacing:.04em;}
+.grade-line{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+.grade-badge{font-family:var(--font-display);font-size:1.6rem;font-weight:600;letter-spacing:.04em;}
+.grade-badge .num{color:var(--indigo);font-size:2.2rem;}
+.ua-mono{font-family:var(--font-mono);font-size:.82rem;color:var(--mid);}
 #gauge{width:100%;height:auto;margin-top:8px;display:block;}
+.spec-rows{font-size:.92rem;margin-top:6px;}
+.spec-rows .row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dotted var(--line);}
+.spec-rows .row:last-child{border-bottom:none;}
+.spec-rows .row b{font-family:var(--font-mono);font-weight:normal;}
+#lossBar{width:100%;height:auto;display:block;margin-top:8px;}
 #chart{width:100%;height:auto;display:block;margin-top:6px;}
-.legend{display:flex;gap:14px;margin-top:6px;flex-wrap:wrap;}
-.legend span{font-size:.7rem;color:var(--ink-mid);display:flex;align-items:center;gap:5px;}
-.legend i{width:9px;height:9px;display:inline-block;}
-.mini-rows{font-size:.82rem;}
+.legend{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap;}
+.legend span{font-size:.8rem;color:var(--mid);display:flex;align-items:center;gap:6px;}
+.legend i{width:10px;height:10px;display:inline-block;}
+.mini-rows{font-size:.92rem;}
 .mini-rows .row{display:flex;justify-content:space-between;padding:3px 0;}
 .mini-rows .row b{font-family:var(--font-mono);font-weight:normal;}
-.mini-rows .row .save{color:var(--vermilion);}
-.note{font-size:.73rem;color:var(--ink-mid);line-height:1.5;margin-top:10px;}
+.mini-rows .row .save{color:var(--accent);}
+.note{font-size:.8rem;color:var(--mid);line-height:1.6;margin-top:10px;}
 
 /* ---------- フッター ---------- */
-footer{border-top:var(--hairline);padding:20px 0 34px;}
-footer .wrap{display:flex;gap:30px;flex-wrap:wrap;align-items:baseline;}
-footer p{font-size:.7rem;color:var(--ink-mid);max-width:52em;line-height:1.7;}
+footer{border-top:var(--hairline);padding:22px 0 38px;}
+footer .wrap{display:flex;gap:32px;flex-wrap:wrap;align-items:baseline;}
+footer p{font-size:.8rem;color:var(--mid);max-width:56em;line-height:1.75;}
 
 /* ---------- モバイル ---------- */
 .mobile-bar{display:none;}
+
+/* ================================================================
+   3D ビュー
+   ================================================================ */
+#view3d{
+  display:none;position:fixed;inset:0;z-index:100;
+  background:linear-gradient(#c9dff0 0%,#e8f1f6 45%,#f2efe8 72%,#efece4 100%);
+  transition:background 1s;
+}
+#view3d.on{display:block;}
+#view3d.tod-0{background:linear-gradient(#f5c99e 0%,#f2dcc0 38%,#e8ecec 70%,#eee9dd 100%);}  /* 朝 */
+#view3d.tod-2{background:linear-gradient(#0e1420 0%,#1c2536 45%,#2a3346 75%,#333a48 100%);}  /* 夜 */
+.tod-seg{display:inline-flex;border:var(--hairline);background:#fff;box-shadow:0 1px 6px rgba(30,28,20,.10);}
+.tod-seg button{padding:9px 15px;font-size:.92rem;border-right:var(--hairline);}
+.tod-seg button:last-child{border-right:none;}
+.tod-seg button.on{background:var(--ink);color:#fff;}
+#c3d{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;}
+#c3d.dragging{cursor:grabbing;}
+.hud{
+  position:absolute;top:0;left:0;right:0;z-index:5;
+  display:flex;align-items:center;gap:14px;padding:14px 20px;
+  pointer-events:none;
+}
+.hud > *{pointer-events:auto;}
+.hud-btn{
+  background:#fff;border:var(--hairline);padding:9px 16px;font-size:.95rem;
+  box-shadow:0 1px 6px rgba(30,28,20,.10);
+}
+.hud-btn:hover{background:var(--ink);color:#fff;}
+.hud-stats{
+  margin-left:auto;background:#fff;border:var(--rule);
+  padding:8px 18px;display:flex;gap:18px;align-items:baseline;
+  box-shadow:0 1px 6px rgba(30,28,20,.10);
+}
+.hud-stats .v{font-family:var(--font-display);font-size:1.35rem;font-weight:600;white-space:nowrap;}
+.hud-stats .k{font-family:var(--font-mono);font-size:.68rem;color:var(--mid);display:block;letter-spacing:.1em;}
+.hud-hint{
+  position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:5;
+  background:rgba(255,255,255,.92);border:var(--rule);padding:9px 22px;
+  font-size:.95rem;color:var(--ink);box-shadow:0 1px 6px rgba(30,28,20,.10);
+  display:flex;align-items:center;gap:10px;white-space:nowrap;
+}
+.hud-hint .mark{
+  width:15px;height:15px;border:2px solid var(--accent);border-radius:50%;position:relative;flex:none;
+}
+.hud-hint .mark::after{content:"";position:absolute;inset:3px;background:var(--accent);border-radius:50%;}
+
+/* 部材パネル */
+.p3d{
+  position:absolute;top:70px;right:20px;bottom:20px;width:390px;z-index:6;
+  background:#fff;border:var(--hairline);box-shadow:0 4px 22px rgba(30,28,20,.14);
+  padding:22px 24px;overflow-y:auto;
+  transform:translateX(110%);transition:transform .35s cubic-bezier(.2,.8,.25,1);
+}
+.p3d.on{transform:translateX(0);}
+.p3d .p-eyebrow{
+  font-family:var(--font-mono);font-size:.7rem;letter-spacing:.18em;color:var(--mid);
+}
+.p3d h3{font-family:var(--font-display);font-size:1.5rem;font-weight:600;margin:2px 0 2px;letter-spacing:.04em;}
+.p3d .p-current{font-size:.95rem;color:var(--mid);margin-bottom:12px;}
+.p3d .p-current b{color:var(--accent);font-size:1.05rem;}
+.p3d .p-desc{font-size:.95rem;border-top:var(--rule);padding-top:12px;margin-bottom:12px;}
+.p3d .p-list{list-style:none;margin-bottom:12px;}
+.p3d .p-list li{
+  font-size:.92rem;padding:4px 0 4px 1.6em;position:relative;line-height:1.5;
+}
+.p3d .p-list.merit li::before{content:"◎";position:absolute;left:0;color:var(--accent);font-weight:bold;}
+.p3d .p-list.care li::before{content:"※";position:absolute;left:0;color:var(--mid);}
+.p3d .p-sec{
+  font-family:var(--font-mono);font-size:.68rem;letter-spacing:.16em;color:var(--mid);
+  display:block;margin-bottom:4px;
+}
+.p3d .p-opts{border-top:var(--rule);padding-top:12px;}
+.p3d .p-opts .opts-row{display:flex;flex-direction:column;gap:7px;}
+.p3d .opt-chip{
+  display:flex;align-items:baseline;gap:10px;justify-content:space-between;
+  border:var(--rule);padding:9px 13px;font-size:.95rem;text-align:left;
+}
+.p3d .opt-chip:hover{border-color:var(--ink);}
+.p3d .opt-chip.sel{border:2px solid var(--accent);}
+.p3d .opt-chip .od{font-family:var(--font-mono);font-size:.82rem;color:var(--mid);white-space:nowrap;}
+.p3d .opt-chip .od.save{color:var(--accent);font-weight:bold;}
+.p3d .p-close{
+  position:absolute;top:12px;right:12px;font-size:1.3rem;line-height:1;
+  padding:6px 10px;color:var(--mid);
+}
+.p3d .p-close:hover{color:var(--ink);}
+.p3d .p-nav{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border-top:var(--rule);margin-top:14px;padding-top:12px;
+}
+.p3d .p-nav button{border:var(--hairline);padding:8px 14px;font-size:.92rem;}
+.p3d .p-nav button:hover{background:var(--ink);color:#fff;}
+.p3d .p-nav .p-pos{font-family:var(--font-mono);font-size:.78rem;color:var(--mid);}
+
+#noWebgl{
+  position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  background:#fff;z-index:4;text-align:center;padding:30px;font-size:1rem;color:var(--mid);
+}
+
 @media (max-width:920px){
-  .wrap{padding:0 16px;}
-  main .wrap{grid-template-columns:1fr;gap:34px;padding-bottom:110px;}
-  .results{position:static;border-left:none;padding-left:0;border-top:2px solid var(--ink);padding-top:12px;}
-  .basic{padding-right:14px;margin-right:14px;}
+  .wrap{padding:0 18px;}
+  main .wrap{grid-template-columns:1fr;gap:36px;padding-bottom:120px;}
+  .results{position:static;border-left:none;padding-left:0;border-top:2px solid var(--ink);padding-top:14px;}
+  .basic{padding-right:16px;margin-right:16px;}
+  .part-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;}
+  .part-chips button{border:var(--hairline);padding:10px 14px;font-size:.95rem;min-height:44px;}
+  .part-chips button.sel{background:var(--accent);border-color:var(--accent);color:#fff;}
   .mobile-bar{
     display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;
-    background:var(--ink);color:var(--paper);
-    align-items:center;gap:14px;padding:9px 18px;
+    background:var(--ink);color:#fff;
+    align-items:center;gap:12px;padding:10px 16px;
   }
-  .mobile-bar .m-cost{font-family:var(--font-display);font-size:1.3rem;font-feature-settings:"tnum";}
-  .mobile-bar .m-cost small{font-size:.65rem;opacity:.7;}
-  .mobile-bar .m-grade{font-size:.75rem;opacity:.85;}
-  .mobile-bar a{
-    margin-left:auto;color:var(--paper);text-decoration:none;
-    border:1px solid var(--paper);padding:3px 12px;font-size:.75rem;
+  .mobile-bar .m-cost{font-family:var(--font-display);font-size:1.35rem;font-feature-settings:"tnum";}
+  .mobile-bar .m-cost small{font-size:.7rem;opacity:.7;}
+  .mobile-bar .m-grade{font-size:.82rem;opacity:.85;}
+  .mobile-bar button{
+    margin-left:auto;color:#fff;background:var(--accent);
+    padding:9px 16px;font-size:.9rem;font-weight:bold;
   }
-}
-@media (max-width:920px){
-  .part-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
-  .part-chips button{
-    border:var(--hairline);padding:9px 13px;font-size:.85rem;min-height:44px;
+  .p3d{
+    top:auto;left:0;right:0;bottom:0;width:auto;max-height:52vh;
+    transform:translateY(110%);border-left:none;border-right:none;border-bottom:none;
   }
-  .part-chips button.sel{background:var(--vermilion);border-color:var(--vermilion);color:var(--paper);}
+  .p3d.on{transform:translateY(0);}
+  .hud{flex-wrap:wrap;gap:8px;padding:10px 12px;}
+  .hud-stats{padding:6px 12px;gap:12px;}
+  .hud-stats .v{font-size:1.05rem;}
+  .hud-hint{white-space:normal;text-align:center;max-width:88vw;bottom:auto;top:64px;}
 }
 /* タッチ端末はタップ領域を確保 */
 @media (max-width:920px), (pointer:coarse){
   .family-row{gap:4px;}
   .family-row button{min-width:34px;min-height:44px;padding:6px 5px;display:inline-flex;align-items:flex-end;justify-content:center;}
-  .era-row button{min-height:42px;padding:9px 11px;}
-  .toggle-group button{min-height:42px;padding:9px 14px;}
-  .mobile-bar a{padding:9px 14px;}
+  .era-row button{min-height:42px;padding:9px 12px;}
+  .toggle-group button{min-height:42px;padding:9px 15px;}
 }
 @media (max-width:560px){
   header .tagline{display:none;}
@@ -288,7 +396,7 @@ footer p{font-size:.7rem;color:var(--ink-mid);max-width:52em;line-height:1.7;}
       <span class="eyebrow">Home Energy Check</span>
       <h1>おうち<span class="accent">省エネ</span>診断</h1>
     </div>
-    <span class="tagline">家をタップして、光熱費のゆくえを見る。</span>
+    <span class="tagline">家をタップして、光熱費と住みごこちのゆくえを見る。</span>
   </div>
 </header>
 
@@ -298,6 +406,13 @@ footer p{font-size:.7rem;color:var(--ink-mid);max-width:52em;line-height:1.7;}
     <div class="basic">
       <span class="label">地域</span>
       <select id="pref" aria-label="お住まいの都道府県"></select>
+      <select id="regionSel" aria-label="省エネ地域区分(直接指定)" style="margin-left:6px;font-size:.85rem;">
+        <option value="0">区分:自動</option>
+        <option value="1">1地域</option><option value="2">2地域</option>
+        <option value="3">3地域</option><option value="4">4地域</option>
+        <option value="5">5地域</option><option value="6">6地域</option>
+        <option value="7">7地域</option><option value="8">8地域</option>
+      </select>
       <span class="region-badge" id="regionBadge"></span>
     </div>
     <div class="basic">
@@ -309,6 +424,24 @@ footer p{font-size:.7rem;color:var(--ink-mid);max-width:52em;line-height:1.7;}
       <span class="label">階数</span>
       <span class="toggle-group" id="stories" role="group" aria-label="階数">
         <button data-v="1">平屋</button><button data-v="2" class="on">2階建て</button>
+      </span>
+    </div>
+    <div class="basic">
+      <span class="label">天井高</span>
+      <span class="toggle-group" id="ceilH" role="group" aria-label="天井高">
+        <button data-v="2.4" class="on">2.4m</button><button data-v="2.55">2.55m</button><button data-v="2.7">2.7m</button>
+      </span>
+    </div>
+    <div class="basic">
+      <span class="label">構造</span>
+      <span class="toggle-group" id="structure" role="group" aria-label="構造">
+        <button data-v="0" class="on">木造軸組</button><button data-v="1">2×4(枠組)</button>
+      </span>
+    </div>
+    <div class="basic">
+      <span class="label">暖冷房の使い方</span>
+      <span class="toggle-group" id="sched" role="group" aria-label="暖冷房の運転スケジュール">
+        <button data-v="0" class="on">おまかせ</button><button data-v="1">24時間全館</button>
       </span>
     </div>
     <div class="basic">
@@ -353,23 +486,32 @@ footer p{font-size:.7rem;color:var(--ink-mid);max-width:52em;line-height:1.7;}
         <div class="cost-big" id="costBig"></div>
         <div class="cost-sub" id="costSub"></div>
         <div class="delta-pill" id="deltaPill"></div>
+        <button class="btn-3d" id="btn3d">この家を 3D で見る<small>▶ 確定して外観へ</small></button>
       </div>
       <div class="block">
-        <span class="eyebrow">断熱性能</span>
+        <span class="eyebrow">断熱・日射</span>
         <div class="grade-line">
           <span class="grade-badge" id="gradeBadge"></span>
-          <span class="ua-mono" id="uaMono"></span>
         </div>
-        <svg id="gauge" viewBox="0 0 330 66"></svg>
+        <span class="ua-mono" id="uaMono"></span>
+        <svg id="gauge" viewBox="0 0 350 66"></svg>
+      </div>
+      <div class="block">
+        <span class="eyebrow">一次エネルギー(太陽光を除く)</span>
+        <div class="spec-rows" id="energyRows"></div>
+      </div>
+      <div class="block">
+        <span class="eyebrow">どこから熱が逃げる?</span>
+        <svg id="lossBar" viewBox="0 0 350 58"></svg>
       </div>
       <div class="block">
         <span class="eyebrow">月ごとの光熱費</span>
-        <svg id="chart" viewBox="0 0 330 150"></svg>
+        <svg id="chart" viewBox="0 0 350 150"></svg>
         <div class="legend">
-          <span><i style="background:#a83232"></i>暖房</span>
-          <span><i style="background:#3a5a7a"></i>冷房</span>
+          <span><i style="background:#c04a1a"></i>暖房</span>
+          <span><i style="background:#3f5f7f"></i>冷房</span>
           <span><i style="background:#b08a3e"></i>給湯</span>
-          <span><i style="background:#8a857c"></i>家電・照明</span>
+          <span><i style="background:#8f8a80"></i>家電・照明</span>
         </div>
       </div>
       <div class="block">
@@ -384,7 +526,7 @@ footer p{font-size:.7rem;color:var(--ink-mid);max-width:52em;line-height:1.7;}
 <footer>
   <div class="wrap">
     <span class="eyebrow">おうち省エネ診断</span>
-    <p>本アプリは住宅の広さ・年代・地域から標準的な仕様を推定し、断熱性能(UA値)と年間光熱費をその場で試算する簡易シミュレーターです。
+    <p>本アプリは住宅の広さ・年代・地域から標準的な仕様を推定し、断熱性能(UA値・ηAC値)・一次エネルギー・年間光熱費をその場で試算する簡易シミュレーターです。
     正式な省エネ性能の評価・断熱等級の認定には、専門家による詳細な診断(住宅性能診断など)が必要です。
     省エネ地域区分は都道府県庁所在地の代表値です(同じ県内でも市町村により異なります)。
     燃料単価:電気31円/kWh・都市ガス15円/kWh・灯油11.5円/kWh・売電15円/kWh(2026年時点の目安)。</p>
@@ -395,30 +537,62 @@ footer p{font-size:.7rem;color:var(--ink-mid);max-width:52em;line-height:1.7;}
 <div class="mobile-bar">
   <span class="m-cost" id="mCost"></span>
   <span class="m-grade" id="mGrade"></span>
-  <a href="#results">くわしく</a>
+  <button id="btn3dM">3Dで見る ▶</button>
 </div>
 
+<!-- ================= 3D ビュー ================= -->
+<div id="view3d" aria-hidden="true">
+  <canvas id="c3d"></canvas>
+  <div class="hud">
+    <button class="hud-btn" id="btnExit3d">← 設定にもどる</button>
+    <button class="hud-btn" id="btnWhole" style="display:none">家全体を見る</button>
+    <span class="tod-seg" id="todSeg" role="group" aria-label="時間帯">
+      <button data-tod="0">朝</button><button data-tod="1" class="on">昼</button><button data-tod="2">夜</button>
+    </span>
+    <div class="hud-stats">
+      <span><span class="k">年間光熱費</span><span class="v" id="hudCost"></span></span>
+      <span><span class="k">断熱等級</span><span class="v" id="hudGrade"></span></span>
+      <span><span class="k">一次エネ(基準比)</span><span class="v" id="hudBei"></span></span>
+    </div>
+  </div>
+  <div class="hud-hint" id="hudHint" style="display:none">
+    <span class="mark" aria-hidden="true"></span>
+    <span>家の <b style="color:var(--accent)">◎</b> をクリックすると、その部材の説明が見られます(ドラッグで回転・朝昼夜も切替可)</span>
+  </div>
+  <div class="p3d" id="p3d" role="dialog" aria-label="部材の説明">
+    <button class="p-close" id="p3dClose" aria-label="閉じる">×</button>
+    <div id="p3dBody"></div>
+  </div>
+  <div id="noWebgl"><div>
+    <p>この端末では3D表示を利用できません。<br>(WebGL が無効か、vendor/three.min.js が見つかりません)</p>
+    <button class="hud-btn" id="noWebglExit" style="margin-top:16px">← 設定にもどる</button>
+  </div></div>
+</div>
+
+<script src="vendor/three.min.js"></script>
 <script>
 "use strict";
 /* ================================================================
    計算モデル(簡易・概算)
    - 外皮:総二階の直方体モデル。UA = Σ(U×A×温度差係数)×熱橋補正 ÷ 外皮面積
-   - 暖冷房:デグリーデー法 × 生活スケジュール補正
-   - 給湯:人数×使用湯量×(42℃−給水温度)
-   - 単価・効率は script 冒頭の定数にまとめてあり、調整可能
+   - 暖冷房:デグリーデー法 × 生活・運転スケジュール補正(全館空調は係数増)
+   - OMソーラー/OMX:地域別の太陽熱依存率で暖房負荷を低減、給湯にお湯採りクレジット
+   - 一次エネルギー:電気2.711kWh_p/kWh(9,760kJ/kWh)、燃料1.0。BEI相当=基準的な仕様との比
    ================================================================ */
 
-/* ---- 地域区分ごとの気象・条件(1〜8地域) ---- */
+/* ---- 地域区分ごとの気象・条件(1〜8地域) ----
+   hdd/cdd: 暖房・冷房度日 tcold: 給水温度 pv: kWあたり年間発電量
+   csol: 冷房日射負荷係数 omfs: OM集熱が暖房負荷をまかなう割合(概算) */
 const REGIONS = [
   null,
-  {name:"1地域", hdd:4700, cdd:  40, tcold: 7, pv:1000, csol: 2},
-  {name:"2地域", hdd:4300, cdd:  70, tcold: 8, pv:1030, csol: 3},
-  {name:"3地域", hdd:3700, cdd: 150, tcold:10, pv:1080, csol: 4},
-  {name:"4地域", hdd:3100, cdd: 250, tcold:12, pv:1120, csol: 5},
-  {name:"5地域", hdd:2500, cdd: 400, tcold:14, pv:1140, csol: 7},
-  {name:"6地域", hdd:1900, cdd: 550, tcold:15, pv:1160, csol: 8},
-  {name:"7地域", hdd:1300, cdd: 750, tcold:17, pv:1200, csol:10},
-  {name:"8地域", hdd: 150, cdd:1500, tcold:22, pv:1300, csol:16},
+  {name:"1地域", hdd:4700, cdd:  40, tcold: 7, pv:1000, csol: 2, omfs:.20},
+  {name:"2地域", hdd:4300, cdd:  70, tcold: 8, pv:1030, csol: 3, omfs:.22},
+  {name:"3地域", hdd:3700, cdd: 150, tcold:10, pv:1080, csol: 4, omfs:.28},
+  {name:"4地域", hdd:3100, cdd: 250, tcold:12, pv:1120, csol: 5, omfs:.32},
+  {name:"5地域", hdd:2500, cdd: 400, tcold:14, pv:1140, csol: 7, omfs:.35},
+  {name:"6地域", hdd:1900, cdd: 550, tcold:15, pv:1160, csol: 8, omfs:.40},
+  {name:"7地域", hdd:1300, cdd: 750, tcold:17, pv:1200, csol:10, omfs:.42},
+  {name:"8地域", hdd: 150, cdd:1500, tcold:22, pv:1300, csol:16, omfs:0},
 ];
 
 /* ---- 都道府県 → 地域区分(現行告示・県庁所在地の代表値。市町村で異なる) ---- */
@@ -434,9 +608,10 @@ const PREFS = {
   "宮崎県":7,"鹿児島県":7,"沖縄県":8,
 };
 
-/* ---- エネルギー単価(円/kWh)と CO2 係数(kg-CO2/kWh) ---- */
+/* ---- 単価(円/kWh)・CO2係数(kg/kWh)・一次エネ換算(kWh_p/kWh) ---- */
 const PRICE = { elec:31, gas:15, kerosene:11.5, sell:15 };
 const CO2F  = { elec:0.43, gas:0.18, kerosene:0.25 };
+const PRIM  = { elec:2.711, gas:1.0, kerosene:1.0 };
 
 /* ---- 断熱等級のUA値基準(地域1〜8。8地域は基準なし) ---- */
 const GRADE_UA = {
@@ -446,81 +621,216 @@ const GRADE_UA = {
   7:[null,0.20,0.20,0.20,0.23,0.26,0.26,0.26,null],
 };
 
-/* ---- 部位ごとの選択肢 ----
-   u: 熱貫流率 W/(㎡K)  g: 窓の日射熱取得(夏の冷房負荷に影響)
-   lv: 断面図での見た目レベル 0〜3 */
+/* ================================================================
+   部位ごとの選択肢
+   u: 熱貫流率 W/(㎡K)  g: 窓の日射熱取得  lv: 見た目レベル 0〜3
+   desc/merits/cares: 3Dビューの部材解説
+   ================================================================ */
 const OPT = {
-  ceiling: { label:"天井の断熱", short:"天井", zone:"ceiling", opts:[
-    {name:"なし",       spec:"昔ながら",        u:3.5,  lv:0},
-    {name:"うすい",     spec:"約5cm",           u:0.85, lv:1},
-    {name:"ふつう",     spec:"約15cm",          u:0.30, lv:2},
-    {name:"しっかり",   spec:"約30cm以上",      u:0.14, lv:3},
+  ceiling: { label:"屋根・天井の断熱", short:"天井", opts:[
+    {name:"なし", spec:"昔ながら", u:3.5, lv:0,
+      desc:"天井裏に断熱材が入っていない状態。夏は屋根の熱がそのまま部屋へ、冬は暖気が天井から逃げます。",
+      merits:["工事費がかからない(現状のまま)"],
+      cares:["夏の2階が猛烈に暑くなる","暖房の熱が上から逃げ、光熱費がかさむ","結露・カビの原因にも"]},
+    {name:"うすい", spec:"約5cm", u:0.85, lv:1,
+      desc:"グラスウール等が薄く敷かれた、1980〜90年代によくある仕様です。",
+      merits:["無断熱よりはるかにまし","天井裏に追加で敷き増ししやすい"],
+      cares:["現行基準の1/3程度の性能","夏の小屋裏熱はまだ室内に伝わる"]},
+    {name:"ふつう", spec:"約15cm", u:0.30, lv:2,
+      desc:"現行の省エネ基準前後の標準的な天井断熱。屋根からの熱の出入りを大きく抑えます。",
+      merits:["夏の2階の暑さがかなり和らぐ","暖房の熱が逃げにくい","費用対効果が高い定番リフォーム"],
+      cares:["気密・防湿の施工品質で効果が変わる"]},
+    {name:"しっかり", spec:"約30cm以上", u:0.14, lv:3,
+      desc:"HEAT20 G2〜G3水準の厚い天井断熱。屋根面からの熱の出入りをほぼ断ちます。",
+      merits:["夏も冬も屋根面の影響をほぼ受けない","小屋裏エアコン・全館空調と好相性"],
+      cares:["断熱材の厚み分のスペースが必要","新築・大規模リフォーム向き"]},
   ]},
-  wall: { label:"壁の断熱", short:"壁", zone:"wall", opts:[
-    {name:"なし",       spec:"昔ながら",        u:2.3,  lv:0},
-    {name:"うすい",     spec:"約5cm",           u:0.95, lv:1},
-    {name:"ふつう",     spec:"約10cm",          u:0.45, lv:2},
-    {name:"しっかり",   spec:"外側にも追加",    u:0.22, lv:3},
+  wall: { label:"壁の断熱", short:"壁", opts:[
+    {name:"なし", spec:"昔ながら", u:2.3, lv:0,
+      desc:"壁の中が空洞の状態。外気温がほぼそのまま室内側に伝わります。",
+      merits:["—"],
+      cares:["冬は壁際が冷え、結露しやすい","暖冷房費が大きくかさむ"]},
+    {name:"うすい", spec:"約5cm", u:0.95, lv:1,
+      desc:"薄いグラスウールが入った1980〜90年代の標準的な壁です。",
+      merits:["無断熱より体感がだいぶ違う"],
+      cares:["現行基準の半分程度","筋交い部などに隙間ができやすい"]},
+    {name:"ふつう", spec:"約10cm", u:0.45, lv:2,
+      desc:"柱の厚み分に高性能グラスウール等を充填した、現行省エネ基準レベルの壁です。",
+      merits:["壁際の冷え・結露リスクが減る","冷暖房が効きやすい"],
+      cares:["リフォームでは壁を剥がす工事が必要"]},
+    {name:"しっかり", spec:"充填+外側にも追加", u:0.22, lv:3,
+      desc:"充填断熱に加えて外側にも断熱材を張る「付加断熱」。HEAT20 G2〜G3水準です。",
+      merits:["真冬も壁面が冷たくならない","小さな暖房で家中が暖まる","防音性も向上"],
+      cares:["コストが高め","壁が厚くなる(敷地・意匠に影響)"]},
   ]},
-  floor: { label:"床の断熱", short:"床", zone:"floor", opts:[
-    {name:"なし",       spec:"昔ながら",        u:2.0,  lv:0},
-    {name:"うすい",     spec:"約5cm",           u:0.75, lv:1},
-    {name:"ふつう",     spec:"約10cm",          u:0.45, lv:2},
-    {name:"しっかり",   spec:"基礎ごと断熱",    u:0.26, lv:3},
+  floor: { label:"床の断熱", short:"床", opts:[
+    {name:"なし", spec:"昔ながら", u:2.0, lv:0,
+      desc:"床下からの冷気がそのまま伝わる状態。「底冷え」の主な原因です。",
+      merits:["—"],
+      cares:["冬の足元が冷たい","床下からのすきま風も入りやすい"]},
+    {name:"うすい", spec:"約5cm", u:0.75, lv:1,
+      desc:"薄い断熱材が床下に入った仕様。底冷えはやや残ります。",
+      merits:["無断熱よりは足元がまし"],
+      cares:["厚みが足りず冬はスリッパ必須"]},
+    {name:"ふつう", spec:"約10cm", u:0.45, lv:2,
+      desc:"現行基準レベルの床断熱。床下からの冷えを大きく抑えます。",
+      merits:["足元の冷えがかなり改善","床下からの隙間風も減る"],
+      cares:["配管まわりなどの施工精度が重要"]},
+    {name:"しっかり", spec:"基礎ごと断熱", u:0.26, lv:3,
+      desc:"床ではなく基礎の外周を断熱し、床下も室内と同じ温熱環境にする「基礎断熱」。",
+      merits:["床下暖房・OMソーラー・全館空調と好相性","冬でも素足で過ごせる床に"],
+      cares:["白蟻対策・床下の防湿計画が必須","新築向き"]},
   ]},
-  window: { label:"窓", short:"窓", zone:"window", opts:[
-    {name:"1枚ガラス",       spec:"アルミサッシ",       u:6.5,  g:0.75, lv:0},
-    {name:"ペアガラス",      spec:"アルミサッシ",       u:4.65, g:0.65, lv:1},
-    {name:"Low-Eペア",       spec:"アルミ樹脂複合",     u:2.3,  g:0.45, lv:2},
-    {name:"トリプル",        spec:"樹脂サッシ",         u:0.9,  g:0.35, lv:3},
+  window: { label:"窓", short:"窓", opts:[
+    {name:"1枚ガラス", spec:"アルミサッシ", u:6.5, g:0.75, lv:0,
+      desc:"アルミ枠+単板ガラス。家の中で最も熱が逃げる場所になっています。",
+      merits:["—"],
+      cares:["冬の結露がひどい","窓際が寒く、暖房が効かない","熱の逃げの4〜5割が窓から"]},
+    {name:"ペアガラス", spec:"アルミサッシ", u:4.65, g:0.65, lv:1,
+      desc:"アルミ枠+複層ガラス。2000年代の標準ですが、枠のアルミが熱を通します。",
+      merits:["単板より結露が減る"],
+      cares:["アルミ枠の結露は残る","現行の高断熱窓の1/2以下の性能"]},
+    {name:"Low-Eペア", spec:"アルミ樹脂複合サッシ", u:2.3, g:0.45, lv:2,
+      desc:"特殊金属膜(Low-E)入り複層ガラス+内側樹脂の複合枠。今の新築の主流です。",
+      merits:["結露がほぼ気にならない","夏の日射熱もカット","内窓リフォームでも近い性能に"],
+      cares:["冬の日射取得もやや減る(南面はガラス選定で調整)"]},
+    {name:"トリプル", spec:"樹脂サッシ", u:0.9, g:0.35, lv:3,
+      desc:"樹脂枠+3層ガラス。壁に近い断熱性能をもつ最高クラスの窓です。",
+      merits:["窓際でも寒さを感じない","結露はほぼゼロに","防音性も高い"],
+      cares:["重く高価","日射取得型/遮蔽型の使い分けが大切"]},
   ]},
-  vent: { label:"換気", short:"換気", zone:"vent", opts:[
-    {name:"ふつうの換気",   spec:"壁の換気扇など",   f:1.0,  lv:0},
-    {name:"熱交換換気",     spec:"熱を回収して換気", f:0.35, lv:3},
+  vent: { label:"換気", short:"換気", opts:[
+    {name:"ふつうの換気", spec:"壁の換気扇など(第3種)", f:1.0, fan:120, lv:0,
+      desc:"排気は機械、給気は自然給気口から。シンプルで一般的な24時間換気です。",
+      merits:["設備費・維持費が安い","構造がシンプルで壊れにくい"],
+      cares:["冬は冷たい外気がそのまま入る","換気で熱の1〜2割が逃げる"]},
+    {name:"熱交換換気", spec:"熱を回収して換気(第1種)", f:0.35, fan:330, lv:3,
+      desc:"排気する空気の熱で給気を温めてから取り込む換気。熱のロスを約7割減らせます。",
+      merits:["換気しても寒くならない","花粉・PM2.5フィルターも通せる","高断熱住宅と好相性"],
+      cares:["フィルター清掃などの手入れが必要","設備費がかかる"]},
   ]},
-  hvac: { label:"暖房・冷房", short:"暖冷房", zone:"hvac", opts:[
-    {name:"エアコン",        spec:"一般的な機種",  copH:3.2, copC:4.0, fuelH:"elec", lv:1},
-    {name:"高効率エアコン",  spec:"最新の省エネ型",copH:4.5, copC:5.5, fuelH:"elec", lv:3},
-    {name:"石油ファンヒーター", spec:"冷房はエアコン", effH:0.88, copC:4.0, fuelH:"kerosene", lv:0},
-    {name:"ガス温水床暖房",  spec:"冷房はエアコン", effH:0.85, copC:4.0, fuelH:"gas", lv:2},
+  hvac: { label:"暖房・冷房", short:"暖冷房", opts:[
+    {name:"エアコン(壁掛け)", spec:"部屋ごとに冷暖房", copH:3.2, copC:4.0, fuelH:"elec", fH:.45, fC:.6, lv:1,
+      desc:"リビングなど主要な部屋を個別に冷暖房する、いちばん一般的なスタイルです。",
+      merits:["導入コストが安い","使う部屋だけ運転でき無駄がない"],
+      cares:["部屋間の温度差が大きい(ヒートショック注意)","廊下・脱衣所は寒いまま"]},
+    {name:"高効率エアコン", spec:"最新の省エネ型", copH:4.5, copC:5.5, fuelH:"elec", fH:.45, fC:.6, lv:3,
+      desc:"最新の高効率機種。同じ暖かさ・涼しさを2〜3割少ない電気で実現します。",
+      merits:["買い替えるだけで電気代が下がる","10年前の機種から大幅進化"],
+      cares:["本体価格は高め","部屋間の温度差は解消しない"]},
+    {name:"石油ファンヒーター", spec:"冷房はエアコン", effH:0.88, copC:4.0, fuelH:"kerosene", fH:.45, fC:.6, lv:0,
+      desc:"灯油を燃やして暖める昔ながらの暖房。パワーはありますが換気が必要です。",
+      merits:["立ち上がりが速く強力","本体が安い"],
+      cares:["灯油の給油・買い出しが大変","水蒸気で結露しやすい","こまめな換気が必要"]},
+    {name:"ガス温水床暖房", spec:"冷房はエアコン", effH:0.85, copC:4.0, fuelH:"gas", fH:.5, fC:.6, lv:2,
+      desc:"ガスで沸かした温水を床に循環させる暖房。足元からの心地よさが特長です。",
+      merits:["足元から暖かく乾燥しにくい","静かでホコリを舞い上げない"],
+      cares:["ガス代がかさみやすい","敷設した部屋しか暖まらない"]},
+    {name:"パッシブエアコン", spec:"OMソーラー社の全館空調", copH:3.8, copC:4.5, fuelH:"elec", fH:.62, fC:.85, lv:3,
+      desc:"小屋裏に設置した専用エアコン1台とダクトで、冬は床下から・夏は天井から家全体を空調するOMソーラー社の全館空調システムです。",
+      merits:["家中の温度差が小さくヒートショック対策に","各室にエアコン不要で意匠すっきり","24時間自動運転で手間いらず"],
+      cares:["高断熱の家であることが前提","全館連続運転のため部屋別暖房より使用量は増えることも","グリル清掃など定期的な手入れ"]},
+    {name:"OMソーラー", spec:"太陽熱で床から暖房", copH:3.2, copC:4.0, fuelH:"elec", fH:.6, fC:.6, om:true, fan:250, dhwCredit:.25, coolCredit:.1, lv:3,
+      desc:"屋根の集熱面で温めた空気を床下に送り、蓄熱コンクリートに蓄えながら家全体を床から穏やかに暖める空気集熱式ソーラーシステム。オプションのお湯採りをつければ、春〜秋は太陽熱でお湯もつくれます。",
+      merits:["晴れた冬の昼〜夜は太陽の熱で暖房","床からの輻射で足元から暖かい","常に新鮮な外気を取り込みながら暖房","春〜秋はお湯採り(オプション)で給湯費も削減"],
+      cares:["天候に左右されるため補助暖房と併用","南向きの屋根など集熱条件が必要","導入コストがかかる"]},
+    {name:"OMX", spec:"太陽熱×全館空調×給湯", copH:4.0, copC:4.5, fuelH:"elec", fH:.62, fC:.85, om:true, dhwCredit:.2, forceHx:true, lv:3,
+      desc:"発電と集熱を同時に行うPVTパネルとヒートポンプを組み合わせ、全館空調・熱交換換気・給湯までを1つに統合したOMソーラー社の最新システムです。",
+      merits:["太陽の電気と熱を両方使う(PVT)","一年中、家中の温度差が小さい","冷房の排熱でお湯をつくり給湯費を削減","熱交換換気を内蔵"],
+      cares:["高断熱の家であることが前提","屋根の日当たり条件が必要","導入コストがかかる"]},
   ]},
-  dhw: { label:"給湯(お湯)", short:"給湯", zone:"dhw", opts:[
-    {name:"従来ガス給湯器", spec:"20年前の主流",  eff:0.78, fuel:"gas",  lv:0},
-    {name:"エコジョーズ",   spec:"高効率ガス",    eff:0.87, fuel:"gas",  lv:1},
-    {name:"エコキュート",   spec:"電気ヒートポンプ", cop:3.3, fuel:"elec", lv:2},
-    {name:"太陽熱＋ガス",   spec:"太陽の熱でお湯", eff:0.87, fuel:"gas", solar:0.5, lv:3},
+  dhw: { label:"給湯(お湯)", short:"給湯", opts:[
+    {name:"従来ガス給湯器", spec:"20年前の主流", eff:0.78, fuel:"gas", lv:0,
+      desc:"ガスを燃やしてお湯をつくる従来型。排気の熱をそのまま捨てています。",
+      merits:["本体が安い","湯切れの心配がない"],
+      cares:["熱の2割以上を排気で捨てている","ガス代が高くつく"]},
+    {name:"エコジョーズ", spec:"高効率ガス", eff:0.87, fuel:"gas", lv:1,
+      desc:"排気の熱でお湯を予熱する高効率ガス給湯器。従来型からの定番の置き換えです。",
+      merits:["従来型よりガス代1割強おトク","本体もそれほど高くない"],
+      cares:["ドレン排水の処理が必要"]},
+    {name:"エコキュート", spec:"電気ヒートポンプ", cop:3.3, fuel:"elec", lv:2,
+      desc:"空気の熱でお湯を沸かすヒートポンプ給湯機。安い深夜電力でお湯を貯めます。",
+      merits:["給湯費を大きく削減","太陽光の昼間沸き上げとも好相性"],
+      cares:["タンクの設置スペースが必要","湯切れに注意(タンク容量の選定)"]},
+    {name:"太陽熱+ガス", spec:"太陽の熱でお湯", eff:0.87, fuel:"gas", solar:.5, lv:3,
+      desc:"太陽熱温水器で予熱したお湯をガスで追い焚き。お湯の半分を太陽がつくります。",
+      merits:["晴れた日はほぼ太陽の熱だけでお湯に","仕組みが単純で長寿命"],
+      cares:["屋根に集熱器の設置が必要","天候に左右される"]},
   ]},
-  light: { label:"照明", short:"照明", zone:"light", opts:[
-    {name:"蛍光灯・白熱",  spec:"むかしの照明",  kwh:480, lv:0},
-    {name:"ほぼLED",       spec:"交換済み",      kwh:180, lv:3},
+  light: { label:"照明", short:"照明", opts:[
+    {name:"蛍光灯・白熱", spec:"むかしの照明", kwh:480, lv:0,
+      desc:"蛍光灯や白熱電球が残っている状態。照明の電気を多く使います。",
+      merits:["—"],
+      cares:["LEDの2〜5倍の電気を消費","球の交換頻度も高い"]},
+    {name:"ほぼLED", spec:"交換済み", kwh:180, lv:3,
+      desc:"家中の照明をLEDに交換した状態。いちばん手軽な省エネです。",
+      merits:["照明の電気を6割以上削減","寿命が長く交換の手間が減る"],
+      cares:["初期費用(ただし回収は早い)"]},
   ]},
-  pv: { label:"太陽光発電", short:"太陽光", zone:"pv", opts:[
-    {name:"なし",  spec:"—",      kw:0, lv:0},
-    {name:"2kW",   spec:"小さめ", kw:2, lv:1},
-    {name:"4kW",   spec:"標準的", kw:4, lv:2},
-    {name:"6kW",   spec:"大きめ", kw:6, lv:3},
-    {name:"8kW",   spec:"目一杯", kw:8, lv:3},
+  pv: { label:"太陽光発電", short:"太陽光", opts:[
+    {name:"なし", spec:"—", kw:0, lv:0,
+      desc:"太陽光発電を載せていない状態です。",
+      merits:["初期費用ゼロ"],
+      cares:["電気は全て買うことになる","屋根が空いているのはもったいない?"]},
+    {name:"2kW", spec:"小さめ", kw:2, lv:1,
+      desc:"小さめの太陽光発電。日中の家電分をまかなうイメージです。",
+      merits:["初期費用を抑えて始められる"],
+      cares:["削減効果は限定的"]},
+    {name:"4kW", spec:"標準的", kw:4, lv:2,
+      desc:"住宅用として標準的な容量。自家消費+売電のバランスが良いサイズです。",
+      merits:["光熱費を大きく削減","停電時の非常用電源にも"],
+      cares:["屋根の向き・影の影響を受ける","パワコンは10〜15年で交換"]},
+    {name:"6kW", spec:"大きめ", kw:6, lv:3,
+      desc:"大きめの容量。ZEH(ゼロエネルギー住宅)を狙えるサイズです。",
+      merits:["ZEH水準の創エネ","蓄電池との組み合わせで自給率UP"],
+      cares:["屋根面積が必要","初期費用が大きい"]},
+    {name:"8kW", spec:"目一杯", kw:8, lv:3,
+      desc:"屋根いっぱいに載せる大容量。光熱費が実質マイナスになることも。",
+      merits:["売電収入が光熱費を上回ることも","卒FIT後は蓄電池でさらに活用"],
+      cares:["大きな屋根面積が必要","初期費用が最も大きい"]},
   ]},
 };
 const PART_KEYS = Object.keys(OPT);
 
 /* ---- 建てた年代 → 標準仕様プリセット ---- */
 const ERAS = [
-  {label:"〜1980",     parts:{ceiling:0,wall:0,floor:0,window:0,vent:0,hvac:2,dhw:0,light:0,pv:0}},
-  {label:"80年代",     parts:{ceiling:1,wall:1,floor:0,window:0,vent:0,hvac:2,dhw:0,light:0,pv:0}},
-  {label:"90年代",     parts:{ceiling:1,wall:1,floor:1,window:1,vent:0,hvac:0,dhw:0,light:0,pv:0}},
-  {label:"00年代",     parts:{ceiling:2,wall:2,floor:2,window:1,vent:0,hvac:0,dhw:1,light:0,pv:0}},
-  {label:"10年代",     parts:{ceiling:2,wall:2,floor:2,window:2,vent:0,hvac:0,dhw:1,light:1,pv:0}},
-  {label:"これから",   parts:{ceiling:2,wall:2,floor:2,window:2,vent:0,hvac:1,dhw:2,light:1,pv:2}},
+  {label:"〜1980",   parts:{ceiling:0,wall:0,floor:0,window:0,vent:0,hvac:2,dhw:0,light:0,pv:0}},
+  {label:"80年代",   parts:{ceiling:1,wall:1,floor:0,window:0,vent:0,hvac:2,dhw:0,light:0,pv:0}},
+  {label:"90年代",   parts:{ceiling:1,wall:1,floor:1,window:1,vent:0,hvac:0,dhw:0,light:0,pv:0}},
+  {label:"00年代",   parts:{ceiling:2,wall:2,floor:2,window:1,vent:0,hvac:0,dhw:1,light:0,pv:0}},
+  {label:"10年代",   parts:{ceiling:2,wall:2,floor:2,window:2,vent:0,hvac:0,dhw:1,light:1,pv:0}},
+  {label:"これから", parts:{ceiling:2,wall:2,floor:2,window:2,vent:0,hvac:1,dhw:2,light:1,pv:2}},
 ];
 
-/* ---- めざす姿プリセット(部位のみ上書き。設備系は goal.equip で) ---- */
+/* ---- めざす姿プリセット ---- */
 const GOALS = [
   {label:"築年代の標準", reset:true, hint:"最初の状態に戻す"},
   {label:"省エネ基準", parts:{ceiling:2,wall:2,floor:2,window:1,vent:0}, hint:"2025年から新築で義務化された断熱レベル"},
-  {label:"ZEH相当",   parts:{ceiling:2,wall:2,floor:2,window:2,vent:0,hvac:1,dhw:2,light:1,pv:2}, hint:"高断熱+高効率設備+太陽光で、光熱費を実質ゼロに近づける家"},
-  {label:"断熱等級6", parts:{ceiling:3,wall:3,floor:3,window:2,vent:0}, hint:"暖冷房費を大きく減らせる高断熱レベル(HEAT20 G2相当)"},
-  {label:"最高レベル", parts:{ceiling:3,wall:3,floor:3,window:3,vent:1,hvac:1,dhw:2,light:1,pv:4}, hint:"断熱等級7相当+高効率設備+太陽光8kW"},
+  {label:"ZEH相当", parts:{ceiling:2,wall:2,floor:2,window:2,vent:0,hvac:1,dhw:2,light:1,pv:2}, hint:"高断熱+高効率設備+太陽光で、年間のエネルギー収支を実質ゼロに近づける家"},
+  {label:"断熱等級6", parts:{ceiling:3,wall:3,floor:3,window:2,vent:0}, partsCold:{ceiling:3,wall:3,floor:3,window:3,vent:0}, hint:"暖冷房費を大きく減らせる高断熱レベル(HEAT20 G2相当)"},
+  {label:"OMXの家", parts:{ceiling:3,wall:3,floor:3,window:2,vent:1,hvac:6,dhw:2,light:1,pv:2}, hint:"高断熱+OMXで太陽の熱と電気をフル活用する全館快適の家"},
+  {label:"最高レベル", parts:{ceiling:3,wall:3,floor:3,window:3,vent:1,hvac:6,dhw:2,light:1,pv:4}, hint:"この診断での最高仕様。断熱等級7相当(1〜4地域では等級6相当)+OMX+太陽光8kW"},
+];
+
+/* ---- 一次エネBEIの基準となる仕様(省エネ基準相当の家) ---- */
+const REF_PARTS = {ceiling:2,wall:2,floor:2,window:1,vent:0,hvac:0,dhw:1,light:1,pv:0};
+
+/* ---- 断熱材の種類(λ: 熱伝導率 W/mK)。厚みとあわせてU値を計算 ---- */
+const INSUL_MATS = [
+  {name:"高性能グラスウール", lam:0.038},
+  {name:"吹込みグラスウール", lam:0.052},
+  {name:"硬質ウレタン",       lam:0.024},
+  {name:"フェノールフォーム", lam:0.020},
+  {name:"セルロースファイバー", lam:0.040},
+];
+/* 断熱材+厚みからU値(表面+下地の熱抵抗0.25を加算) */
+function uFromIns(mat, thk){ return 1/(0.25 + (thk/1000)/INSUL_MATS[mat].lam); }
+
+/* ---- 日よけ(冷房期の日射カット率) ---- */
+const SHADES = [
+  {name:"なし",        f:1.0},
+  {name:"ひさし(軒)",  f:0.7},
+  {name:"外付シェード", f:0.45},
 ];
 
 /* ---- 月別の負荷配分(概形・正規化はコードで) ---- */
@@ -536,25 +846,39 @@ for(const k in SHAPE) SHAPE[k]=normShape(SHAPE[k]);
 /* ---- 状態 ---- */
 const state = {
   pref:"静岡県",
-  area:110,       // 延床面積 ㎡
+  regionSel:0,     // 0=県から自動 / 1〜8=地域区分の直接指定
+  area:110,
   stories:2,
+  ceilH:2.4,       // 天井高 m
+  structure:0,     // 0=木造軸組(熱橋1.10) / 1=枠組(1.14)
+  sched:0,         // 0=おまかせ / 1=24時間全館暖冷房
   family:4,
-  era:3,          // 00年代
+  era:3,
   parts:{...ERAS[3].parts},
-  selected:null,  // 選択中の部位キー
+  adv:{            // くわしく設定(nullは各カードの標準値を使用)
+    ceiling:null, wall:null, floor:null,   // {mat,thk}
+    shade:0,       // 日よけ
+    dhwSave:0,     // 節湯水栓・高断熱配管
+    lightSens:0,   // 人感センサー・調光
+    pvDir:0,       // 0=南向き / 1=東・西向き
+    battery:0,     // 蓄電池
+  },
+  selected:null,
+  tod:1,           // 3Dの時間帯 0=朝 1=昼 2=夜
 };
+function regionOf(s=state){ return s.regionSel || PREFS[s.pref]; }
 
 /* ---- 計算本体 ---- */
 function calc(parts, s=state){
-  const region = PREFS[s.pref];
+  const region = regionOf(s);
   const R = REGIONS[region];
-  const F = s.area / s.stories;              // 1フロアの面積
-  const per = Math.sqrt(F) * 4;              // 外周(正方形と仮定)
-  const Awin  = s.area * 0.14;               // 窓面積(延床の14%)
-  const AwallG= per * 2.7 * s.stories;       // 外壁(窓込み)
+  const F = s.area / s.stories;
+  const per = Math.sqrt(F) * 4;
+  const Awin  = s.area * 0.14;
+  const AwallG= per * (s.ceilH+0.3) * s.stories;
   const Awall = Math.max(AwallG - Awin, 1);
   const Aceil = F, Afloor = F;
-  const Aenv  = Aceil + Afloor + AwallG;     // 外皮面積(床・天井・壁)
+  const Aenv  = Aceil + Afloor + AwallG;
 
   const oc = OPT.ceiling.opts[parts.ceiling];
   const ow = OPT.wall.opts[parts.wall];
@@ -566,48 +890,80 @@ function calc(parts, s=state){
   const ol = OPT.light.opts[parts.light];
   const op = OPT.pv.opts[parts.pv];
 
-  // 外皮熱損失 [W/K](床は温度差係数0.7、熱橋補正1.10)
-  const q = (oc.u*Aceil + ow.u*Awall + of_.u*Afloor*0.7 + owin.u*Awin) * 1.10;
+  // 部位U値(「くわしく設定」があれば断熱材λ×厚みから計算)
+  const uOf = (key, def) => {
+    const a = s.adv[key];
+    return a ? uFromIns(a.mat, a.thk) : def;
+  };
+  const Uc = uOf("ceiling", oc.u), Uw = uOf("wall", ow.u), Uf = uOf("floor", of_.u);
+
+  // 外皮熱損失 [W/K](床は温度差係数0.7、熱橋補正は構造による: 軸組1.10/枠組1.14)
+  const bridge = s.structure===1 ? 1.14 : 1.10;
+  const qCeil = Uc*Aceil, qWall = Uw*Awall, qFloor = Uf*Afloor*0.7, qWin = owin.u*Awin;
+  const q = (qCeil + qWall + qFloor + qWin) * bridge;
   const ua = q / Aenv;
 
-  // 換気熱損失 [W/K](0.5回/h、熱交換で低減)
-  const qv = 0.35 * 0.5 * (s.area*2.4) * ov.f;
+  // 日よけ(冷房期の日射カット)
+  const shadeF = SHADES[s.adv.shade].f;
 
-  // 暖房負荷 [kWh/年](デグリーデー法 × 生活スケジュール補正0.45)
-  const loadH = (q + qv) * R.hdd * 24/1000 * 0.45;
-  // 冷房負荷 [kWh/年](貫流+換気 × 補正0.6 + 窓からの日射)
-  const loadC = (q + qv) * R.cdd * 24/1000 * 0.6 + s.area * R.csol * (owin.g/0.7);
+  // ηAC値(冷房期の平均日射熱取得率・簡易。0.55=方位の平均補正、日よけを反映)
+  const etaAC = ((owin.g*Awin*0.93*0.55*shadeF) + 0.034*(Uc*Aceil + Uw*Awall + Uf*Afloor)) / Aenv * 100;
 
-  // 暖房・冷房のエネルギーと費用
-  const eH = oh.copH ? loadH/oh.copH : loadH/oh.effH;
+  // 換気熱損失(OMXは熱交換換気を内蔵)
+  const hx = oh.forceHx ? 0.35 : ov.f;
+  const qv = 0.35 * 0.5 * (s.area*s.ceilH) * hx;
+
+  // 運転スケジュール(24時間全館なら係数を引き上げ)
+  const fH = s.sched===1 ? Math.max(oh.fH, .62) : oh.fH;
+  const fC = s.sched===1 ? Math.max(oh.fC, .85) : oh.fC;
+
+  // 暖房負荷(OM系は太陽熱の分担率で低減)
+  const fs = oh.om ? R.omfs : 0;
+  const loadH = (q + qv) * R.hdd * 24/1000 * fH * (1-fs);
+  // 冷房負荷(日よけで日射分をカット。OMソーラーは夏の夜間換気で1割減)
+  const loadC = ((q + qv) * R.cdd * 24/1000 + s.area * R.csol * (owin.g/0.7) * shadeF / 0.6)
+                * fC * (1-(oh.coolCredit||0));
+
+  const eH = (oh.copH ? loadH/oh.copH : loadH/oh.effH) + (oh.fan||0);
   const costH = eH * PRICE[oh.fuelH];
   const eC = loadC / oh.copC;
   const costC = eC * PRICE.elec;
 
-  // 給湯:55L/人・日の40℃相当湯 + 配管ロス10%
-  let hwDemand = 365 * 55 * s.family * (42 - R.tcold) * 1.163/1000 * 1.1; // kWh/年
+  // 給湯:55L/人・日 + 配管ロス10%(高断熱配管・節湯水栓で▲13%)。太陽熱・OMのお湯採りで低減
+  let hwDemand = 365 * 55 * s.family * (42 - R.tcold) * 1.163/1000 * 1.1;
+  if(s.adv.dhwSave) hwDemand *= 0.87;
   if(od.solar) hwDemand *= (1 - od.solar);
+  if(oh.dhwCredit) hwDemand *= (1 - oh.dhwCredit);
   const eW = od.cop ? hwDemand/od.cop : hwDemand/od.eff;
   const costW = eW * PRICE[od.fuel];
 
-  // 家電・調理・照明
-  const eBase = (1250 + 320*s.family) + 250 + ol.kwh;
+  // 家電・調理・照明(人感センサー・調光で照明▲20%)+換気ファン
+  const lightKwh = ol.kwh * (s.adv.lightSens ? 0.8 : 1);
+  const ventFan = oh.forceHx ? 250 : ov.fan;
+  const eBase = (1250 + 320*s.family) + 250 + lightKwh + ventFan;
   const costB = eBase * PRICE.elec;
 
-  // 太陽光:自家消費35%は電気代削減、65%は売電
-  const gen = op.kw * R.pv;
-  const pvBenefit = gen * (0.35*PRICE.elec + 0.65*PRICE.sell);
+  // 燃料別kWh
+  const kwhBy = {elec:eC+eBase, gas:0, kerosene:0};
+  kwhBy[oh.fuelH] += eH;
+  kwhBy[od.fuel] += eW;
+
+  // 太陽光(東西面は▲15%。自家消費は総電力消費を上限に35%、蓄電池ありなら60%)
+  const gen = op.kw * R.pv * (s.adv.pvDir===1 ? 0.85 : 1);
+  const selfShare = s.adv.battery ? 0.6 : 0.35;
+  const selfUse = Math.min(gen*selfShare, kwhBy.elec);
+  const pvBenefit = selfUse*PRICE.elec + (gen-selfUse)*PRICE.sell;
 
   const gross = costH + costC + costW + costB;
   const total = gross - pvBenefit;
 
-  // CO2 [kg/年]
-  const kwhBy = {elec:eC+eBase, gas:0, kerosene:0};
-  kwhBy[oh.fuelH] += eH;
-  kwhBy[od.fuel] += eW;
+  // CO2(太陽光の自家消費分を控除)
   let co2 = kwhBy.elec*CO2F.elec + kwhBy.gas*CO2F.gas + kwhBy.kerosene*CO2F.kerosene;
-  co2 -= gen*0.35*CO2F.elec;
+  co2 -= selfUse*CO2F.elec;
   co2 = Math.max(co2, 0);
+
+  // 一次エネルギー(太陽光を除く設計値)[GJ/年]
+  const primaryGJ = (kwhBy.elec*PRIM.elec + kwhBy.gas*PRIM.gas + kwhBy.kerosene*PRIM.kerosene) * 3.6/1000;
 
   // 断熱等級判定
   let grade = null;
@@ -618,18 +974,15 @@ function calc(parts, s=state){
     else if(ua <= GRADE_UA[4][region]) grade = 4;
   }
 
-  // 月別費用
   const monthly = [];
   for(let m=0;m<12;m++){
-    monthly.push({
-      h: costH*SHAPE.heat[m],
-      c: costC*SHAPE.cool[m],
-      w: costW*SHAPE.dhw[m],
-      b: costB*SHAPE.base[m],
-    });
+    monthly.push({ h:costH*SHAPE.heat[m], c:costC*SHAPE.cool[m], w:costW*SHAPE.dhw[m], b:costB*SHAPE.base[m] });
   }
 
-  return {region,R,ua,grade,loadH,loadC,costH,costC,costW,costB,gross,pvBenefit,gen,total,co2,monthly};
+  // 部位別熱損失(換気込みの内訳)
+  const loss = { 天井:qCeil, 壁:qWall, 床:qFloor, 窓:qWin, 換気:qv };
+
+  return {region,R,ua,etaAC,grade,loadH,loadC,costH,costC,costW,costB,gross,pvBenefit,gen,total,co2,monthly,loss,primaryGJ};
 }
 
 /* ================================================================
@@ -640,9 +993,9 @@ const yen = n => Math.round(n).toLocaleString("ja-JP");
 const yenAbs = n => Math.abs(Math.round(n)).toLocaleString("ja-JP");
 
 /* ================================================================
-   家の断面図(SVG生成)
+   家の断面図(2D SVG・入力用)
    ================================================================ */
-const INSUL_COL = ["#d8cfae","#c8cfd8","#9db2c6","#3a5a7a"]; // レベル0〜3の色(藍が濃いほど高断熱)
+const INSUL_COL = ["#e2ddcf","#ccd5de","#9db2c6","#3f5f7f"];
 
 function houseSVG(){
   const s = state;
@@ -652,66 +1005,62 @@ function houseSVG(){
   const lvW = OPT.wall.opts[P.wall].lv;
   const lvF = OPT.floor.opts[P.floor].lv;
   const lvWin = OPT.window.opts[P.window].lv;
-  const region = PREFS[s.pref];
+  const region = regionOf(s);
 
-  // 主要座標
-  const L=170, Rr=490;                 // 外壁の外面
+  const L=170, Rr=490;
   const groundY=432;
-  const floorTop=390, floorBot=402;    // 床断熱ゾーン
-  const f2Top=294, f2Bot=302;          // 2階床スラブ
-  const ceilBot = two ? 210 : 306;     // 天井ゾーン下端
+  const floorTop=390, floorBot=402;
+  const f2Top=294, f2Bot=302;
+  const ceilBot = two ? 210 : 306;
   const ceilTop = ceilBot - 14;
   const ridgeY = two ? 88 : 184;
-  const eaveY  = ceilTop - 0;
-  const wallT = 16;                    // 壁の厚み(見た目)
+  const eaveY  = ceilTop;
+  const wallT = 16;
 
   const insCol = lv => INSUL_COL[lv];
-  // 断熱材の詰まり具合(レベル→帯の中の充填率)
   const fillH = (lv, max) => lv===0 ? 0 : [0,.38,.68,1][lv]*max;
 
   let g = "";
 
-  /* --- 空・太陽・地面 --- */
-  g += `<circle cx="80" cy="72" r="24" fill="var(--vermilion)" opacity=".9"/>`;
+  /* --- 太陽・地面 --- */
+  g += `<circle cx="80" cy="72" r="24" fill="var(--accent)" opacity=".9"/>`;
   for(let i=0;i<12;i++){
     const a=i*Math.PI/6, x1=80+Math.cos(a)*31, y1=72+Math.sin(a)*31, x2=80+Math.cos(a)*38, y2=72+Math.sin(a)*38;
-    g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--vermilion)" stroke-width="2.2" opacity=".8"/>`;
+    g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--accent)" stroke-width="2.2" opacity=".8"/>`;
   }
-  if(region<=3){ // 寒冷地は雪
-    g += `<path d="M 560 60 q 8 -14 22 -8 q 4 -10 16 -6 q 12 -4 14 8 q 12 2 6 12 l -58 0 z" fill="none" stroke="var(--ink-faint)" stroke-width="1.5"/>`;
-    [[540,100],[580,120],[555,140],[600,90]].forEach(([x,y])=>{ g+=`<text x="${x}" y="${y}" font-size="11" fill="var(--ink-faint)">❄</text>`; });
+  if(region<=3){
+    [[540,100],[580,120],[555,140],[600,90]].forEach(([x,y])=>{ g+=`<text x="${x}" y="${y}" font-size="11" fill="#b9c4cc">❄</text>`; });
   }
-  g += `<rect x="8" y="${groundY}" width="664" height="46" fill="#e0d5b6"/>`;
+  g += `<rect x="8" y="${groundY}" width="664" height="46" fill="#eeebe2"/>`;
   g += `<line x1="8" y1="${groundY}" x2="672" y2="${groundY}" stroke="var(--ink)" stroke-width="2"/>`;
 
   /* --- 基礎 --- */
-  g += `<rect x="${L}" y="${floorBot}" width="${Rr-L}" height="${groundY-floorBot}" fill="#cbc2a8" stroke="var(--ink)" stroke-width="1.5"/>`;
-  // 床下換気口
-  g += `<rect x="${L+40}" y="${floorBot+12}" width="18" height="7" fill="var(--ink)" opacity=".5"/>`;
-  g += `<rect x="${Rr-58}" y="${floorBot+12}" width="18" height="7" fill="var(--ink)" opacity=".5"/>`;
+  g += `<rect x="${L}" y="${floorBot}" width="${Rr-L}" height="${groundY-floorBot}" fill="#d8d4c8" stroke="var(--ink)" stroke-width="1.5"/>`;
+  g += `<rect x="${L+40}" y="${floorBot+12}" width="18" height="7" fill="var(--ink)" opacity=".45"/>`;
+  g += `<rect x="${Rr-58}" y="${floorBot+12}" width="18" height="7" fill="var(--ink)" opacity=".45"/>`;
 
-  /* --- 室内(背景) --- */
-  g += `<rect x="${L+wallT}" y="${ceilBot}" width="${Rr-L-wallT*2}" height="${floorTop-ceilBot}" fill="#faf5e6"/>`;
+  /* --- 室内 --- */
+  g += `<rect x="${L+wallT}" y="${ceilBot}" width="${Rr-L-wallT*2}" height="${floorTop-ceilBot}" fill="#fcfbf7"/>`;
   if(two){
-    g += `<rect x="${L+wallT}" y="${f2Top}" width="${Rr-L-wallT*2}" height="${f2Bot-f2Top}" fill="#d8cfae" stroke="var(--ink)" stroke-width="1"/>`;
+    g += `<rect x="${L+wallT}" y="${f2Top}" width="${Rr-L-wallT*2}" height="${f2Bot-f2Top}" fill="#e3dfd2" stroke="var(--ink)" stroke-width="1"/>`;
   }
 
   /* --- 屋根 --- */
   const ridgeX=(L+Rr)/2;
-  g += `<polygon points="${L-28},${eaveY} ${ridgeX},${ridgeY} ${Rr+28},${eaveY}" fill="#efe6cd" stroke="var(--ink)" stroke-width="1"/>`;
+  g += `<polygon points="${L-28},${eaveY} ${ridgeX},${ridgeY} ${Rr+28},${eaveY}" fill="#f3f1ea" stroke="var(--ink)" stroke-width="1"/>`;
   g += `<path d="M ${L-30} ${eaveY} L ${ridgeX} ${ridgeY-4} L ${Rr+30} ${eaveY}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>`;
-  if(region<=2){ // 雪化粧
-    g += `<path d="M ${L-18} ${eaveY-6} L ${ridgeX} ${ridgeY-8} L ${Rr+18} ${eaveY-6}" fill="none" stroke="#fdfbf4" stroke-width="7" stroke-linecap="round"/>`;
+  if(region<=2){
+    g += `<path d="M ${L-18} ${eaveY-6} L ${ridgeX} ${ridgeY-8} L ${Rr+18} ${eaveY-6}" fill="none" stroke="#eef3f7" stroke-width="7" stroke-linecap="round"/>`;
   }
 
   /* --- 太陽光ゾーン(左の屋根面+パネル)。天井・換気より先に描き、重なりは後者を優先 --- */
   const kw = OPT.pv.opts[P.pv].kw;
   const pux=(L-28-ridgeX), puy=(eaveY-ridgeY);
-  const plen=Math.hypot(pux,puy), pex=pux/plen, pey=puy/plen;  // 棟→左軒の向き
-  const pnx=-pey, pny=pex;                                     // 法線(屋根の上向き)
+  const plen=Math.hypot(pux,puy), pex=pux/plen, pey=puy/plen;
+  const pnx=-pey, pny=pex;
   let pvBody = "";
   if(kw>0){
-    const n = Math.round(kw/2);           // 2kWごとに1枚
+    const n = Math.round(kw/2);
     for(let i=0;i<n;i++){
       const t0=18+i*44, t1=t0+38;
       const ax=ridgeX+pex*t0+pnx*7, ay=ridgeY+pey*t0+pny*7;
@@ -724,26 +1073,36 @@ function houseSVG(){
     `<polygon class="hit" points="${L-28+pnx*24},${eaveY+pny*24} ${ridgeX+pnx*24},${ridgeY+pny*24} ${ridgeX},${ridgeY} ${ridgeX},${eaveY} ${L-28},${eaveY}"/>`,
     (L+ridgeX)/2 - 10, (ridgeY+eaveY)/2 + 4, "太陽光発電");
 
+  /* --- OM集熱面(右屋根面。OMソーラー/OMX選択時) --- */
+  const isOM = !!OPT.hvac.opts[P.hvac].om;
+  if(isOM){
+    const rex=Rr+28-ridgeX, rey=eaveY-ridgeY, rlen=Math.hypot(rex,rey);
+    const rux=rex/rlen, ruy=rey/rlen, rnx=ruy, rny=-rux;
+    const t0=22, t1=128, off=5, thick=11;
+    const pax=ridgeX+rux*t0+rnx*off, pay=ridgeY+ruy*t0+rny*off;
+    const pbx=ridgeX+rux*t1+rnx*off, pby=ridgeY+ruy*t1+rny*off;
+    g += `<polygon points="${pax},${pay} ${pbx},${pby} ${pbx+rnx*thick},${pby+rny*thick} ${pax+rnx*thick},${pay+rny*thick}" fill="${P.hvac===6?'#22354a':'#4a3a24'}" stroke="var(--ink)" stroke-width="1.2"/>`;
+  }
+
   /* --- 天井断熱ゾーン --- */
   const th = fillH(lvC,12);
   g += zone("ceiling",
-    `<rect x="${L+wallT}" y="${ceilTop}" width="${Rr-L-wallT*2}" height="14" fill="#f1ead6" stroke="var(--ink-faint)" stroke-width="1"/>` +
+    `<rect x="${L+wallT}" y="${ceilTop}" width="${Rr-L-wallT*2}" height="14" fill="#f6f4ed" stroke="#cfccc2" stroke-width="1"/>` +
     (th>0
       ? `<rect x="${L+wallT}" y="${ceilBot-th-1}" width="${Rr-L-wallT*2}" height="${th}" fill="${insCol(lvC)}"/>`
       : hatch(L+wallT,ceilTop,Rr-L-wallT*2,13)),
     `<rect class="hit" x="${L+wallT}" y="${ceilTop-14}" width="${Rr-L-wallT*2}" height="42"/>`,
-    ridgeX, ceilTop+7, "天井の断熱");
+    ridgeX, ceilTop+7, "屋根・天井の断熱");
 
-  /* --- 壁ゾーン(左右) --- */
+  /* --- 壁ゾーン --- */
   const wl = fillH(lvW,wallT-4);
   const wallBody = (x)=>
-    `<rect x="${x}" y="${ceilBot}" width="${wallT}" height="${floorTop-ceilBot}" fill="#f1ead6" stroke="var(--ink)" stroke-width="1.5"/>` +
+    `<rect x="${x}" y="${ceilBot}" width="${wallT}" height="${floorTop-ceilBot}" fill="#f6f4ed" stroke="var(--ink)" stroke-width="1.5"/>` +
     (wl>0
       ? `<rect x="${x+(wallT-wl)/2}" y="${ceilBot+2}" width="${wl}" height="${floorTop-ceilBot-4}" fill="${insCol(lvW)}"/>`
       : hatch(x+1,ceilBot+2,wallT-2,floorTop-ceilBot-4));
-  // 右壁は窓を除いた区間で描画
   const winX = Rr-wallT, win1={t:316,b:368}, win2={t:224,b:276};
-  let rightWall = `<rect x="${winX}" y="${ceilBot}" width="${wallT}" height="${floorTop-ceilBot}" fill="#f1ead6" stroke="var(--ink)" stroke-width="1.5"/>`;
+  let rightWall = `<rect x="${winX}" y="${ceilBot}" width="${wallT}" height="${floorTop-ceilBot}" fill="#f6f4ed" stroke="var(--ink)" stroke-width="1.5"/>`;
   if(wl>0){
     const segs = two ? [[ceilBot+2,win2.t],[win2.b,win1.t],[win1.b,floorTop-2]] : [[ceilBot+2,win1.t],[win1.b,floorTop-2]];
     segs.forEach(([a,b])=>{ if(b>a) rightWall+=`<rect x="${winX+(wallT-wl)/2}" y="${a}" width="${wl}" height="${b-a}" fill="${insCol(lvW)}"/>`;});
@@ -756,16 +1115,16 @@ function houseSVG(){
     `<rect class="hit" x="${winX-4}" y="${ceilBot}" width="${wallT+34}" height="${floorTop-ceilBot}"/>`,
     L+wallT/2, (ceilBot+floorTop)/2, "壁の断熱");
 
-  /* --- 窓ゾーン(右壁に1〜2つ) --- */
+  /* --- 窓ゾーン --- */
   const winGlyph = (t,b)=>{
-    const frameCol = ["#8f8a7d","#8f8a7d","#6f6a5d","#efe9da"][lvWin];
+    const frameCol = ["#9a958a","#9a958a","#6f6a5d","#efece2"][lvWin];
     let w = `<rect x="${winX-2}" y="${t}" width="${wallT+4}" height="${b-t}" fill="#dfe8ee" stroke="${frameCol}" stroke-width="3"/>`;
     const panes = [1,2,2,3][lvWin];
     const gap = (wallT+4)/(panes+1);
     for(let i=1;i<=panes;i++){
       w += `<line x1="${winX-2+gap*i}" y1="${t+3}" x2="${winX-2+gap*i}" y2="${b-3}" stroke="${lvWin===2?'#4a7a6a':'#7a92a2'}" stroke-width="1.6"/>`;
     }
-    w += `<rect x="${winX-6}" y="${b}" width="${wallT+12}" height="4" fill="var(--ink)" opacity=".7"/>`; // 窓台
+    w += `<rect x="${winX-6}" y="${b}" width="${wallT+12}" height="4" fill="var(--ink)" opacity=".6"/>`;
     return w;
   };
   let winBody = winGlyph(win1.t,win1.b);
@@ -777,7 +1136,7 @@ function houseSVG(){
   /* --- 床断熱ゾーン --- */
   const fh = fillH(lvF,10);
   g += zone("floor",
-    `<rect x="${L+2}" y="${floorTop}" width="${Rr-L-4}" height="12" fill="#f1ead6" stroke="var(--ink-faint)" stroke-width="1"/>` +
+    `<rect x="${L+2}" y="${floorTop}" width="${Rr-L-4}" height="12" fill="#f6f4ed" stroke="#cfccc2" stroke-width="1"/>` +
     `<line x1="${L+2}" y1="${floorTop}" x2="${Rr-2}" y2="${floorTop}" stroke="var(--ink)" stroke-width="2.5"/>` +
     (fh>0
       ? `<rect x="${L+3}" y="${floorTop+1.5}" width="${Rr-L-6}" height="${fh}" fill="${insCol(lvF)}"/>`
@@ -788,94 +1147,102 @@ function houseSVG(){
   /* --- 暖冷房 --- */
   const hv = P.hvac;
   let hvacBody="";
-  const hx=L+wallT+12;
+  const hx2=L+wallT+12;
   if(hv===2){ // 石油ファンヒーター
-    hvacBody = `<rect x="${hx}" y="${floorTop-30}" width="34" height="30" fill="#e8e0c8" stroke="var(--ink)" stroke-width="1.5"/>
-      <rect x="${hx+5}" y="${floorTop-24}" width="14" height="18" fill="#2b2822"/>
-      <path d="M ${hx+12} ${floorTop-10} q -5 -6 0 -11 q 2 4 4 5 q 3 -4 1 -8 q 7 5 3 14 q -4 4 -8 0 z" fill="var(--vermilion)"/>`;
+    hvacBody = `<rect x="${hx2}" y="${floorTop-30}" width="34" height="30" fill="#efece2" stroke="var(--ink)" stroke-width="1.5"/>
+      <rect x="${hx2+5}" y="${floorTop-24}" width="14" height="18" fill="#2b2822"/>
+      <path d="M ${hx2+12} ${floorTop-10} q -5 -6 0 -11 q 2 4 4 5 q 3 -4 1 -8 q 7 5 3 14 q -4 4 -8 0 z" fill="var(--accent)"/>`;
   } else if(hv===3){ // 床暖房
-    let wav=""; for(let x=hx;x<Rr-wallT-30;x+=22) wav+=`M ${x} ${floorTop-6} q 5 -8 11 0 q 5 8 11 0 `;
-    hvacBody = `<path d="${wav}" fill="none" stroke="var(--vermilion)" stroke-width="2.2" opacity=".85"/>`;
-  } else { // エアコン
+    let wav=""; for(let x=hx2;x<Rr-wallT-30;x+=22) wav+=`M ${x} ${floorTop-6} q 5 -8 11 0 q 5 8 11 0 `;
+    hvacBody = `<path d="${wav}" fill="none" stroke="var(--accent)" stroke-width="2.2" opacity=".85"/>`;
+  } else if(hv===4||hv===6){ // パッシブエアコン/OMX:小屋裏ユニット+床下・天井吹出し
+    const uy = ceilTop-30;
+    hvacBody = `<rect x="${ridgeX-64}" y="${uy}" width="52" height="24" fill="#efece2" stroke="var(--ink)" stroke-width="1.5"/>
+      <line x1="${ridgeX-56}" y1="${uy+8}" x2="${ridgeX-20}" y2="${uy+8}" stroke="var(--ink)" stroke-width="1"/>
+      <path d="M ${ridgeX-38} ${uy+24} L ${ridgeX-38} ${ceilBot+4}" stroke="var(--indigo)" stroke-width="3" fill="none"/>
+      <path d="M ${hx2+8} ${floorTop-8} q 5 -7 10 0 M ${hx2+30} ${floorTop-8} q 5 -7 10 0" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+  } else if(hv===5){ // OMソーラー:床下へ温風・床から輻射
+    hvacBody = `<path d="M ${ridgeX+30} ${ceilTop-6} C ${ridgeX+60} ${ceilBot+40}, ${Rr-70} ${floorTop-40}, ${Rr-80} ${floorTop+6}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="7 5"/>
+      <path d="M ${hx2+10} ${floorTop-8} q 5 -7 10 0 M ${hx2+40} ${floorTop-8} q 5 -7 10 0 M ${hx2+70} ${floorTop-8} q 5 -7 10 0" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+  } else { // 壁掛けエアコン
     const hi = hv===1;
-    hvacBody = `<rect x="${hx}" y="${floorTop-78}" width="46" height="15" fill="#faf5e6" stroke="var(--ink)" stroke-width="1.5"/>
-      <line x1="${hx+4}" y1="${floorTop-67}" x2="${hx+42}" y2="${floorTop-67}" stroke="var(--ink)" stroke-width="1"/>
-      <path d="M ${hx+8} ${floorTop-58} q 5 6 0 13 M ${hx+20} ${floorTop-58} q 5 6 0 13 M ${hx+32} ${floorTop-58} q 5 6 0 13" fill="none" stroke="${hi?'var(--vermilion)':'var(--ink-faint)'}" stroke-width="1.8"/>` +
-      (hi?`<circle cx="${hx+40}" cy="${floorTop-74}" r="3" fill="var(--vermilion)"/>`:"");
+    hvacBody = `<rect x="${hx2}" y="${floorTop-78}" width="46" height="15" fill="#fcfbf7" stroke="var(--ink)" stroke-width="1.5"/>
+      <line x1="${hx2+4}" y1="${floorTop-67}" x2="${hx2+42}" y2="${floorTop-67}" stroke="var(--ink)" stroke-width="1"/>
+      <path d="M ${hx2+8} ${floorTop-58} q 5 6 0 13 M ${hx2+20} ${floorTop-58} q 5 6 0 13 M ${hx2+32} ${floorTop-58} q 5 6 0 13" fill="none" stroke="${hi?'var(--accent)':'#b9b4a8'}" stroke-width="1.8"/>` +
+      (hi?`<circle cx="${hx2+40}" cy="${floorTop-74}" r="3" fill="var(--accent)"/>`:"");
   }
   g += zone("hvac", hvacBody,
-    `<rect class="hit" x="${hx-10}" y="${floorTop-90}" width="76" height="90"/>`,
-    hx+24, floorTop-40, "暖房・冷房");
+    `<rect class="hit" x="${hx2-10}" y="${floorTop-90}" width="76" height="90"/>`,
+    hx2+24, floorTop-40, "暖房・冷房");
 
   /* --- 給湯器(屋外右) --- */
   const dh = P.dhw;
-  let dhwBody = `<rect x="512" y="366" width="34" height="${groundY-366}" fill="#ddd5bd" stroke="var(--ink)" stroke-width="1.5"/>
+  let dhwBody = `<rect x="512" y="366" width="34" height="${groundY-366}" fill="#e5e1d5" stroke="var(--ink)" stroke-width="1.5"/>
     <line x1="${Rr}" y1="392" x2="512" y2="392" stroke="var(--ink)" stroke-width="2"/>`;
-  if(dh===0||dh===1){ // ガス
-    dhwBody += `<path d="M 526 384 q -4 -6 0 -10 q 2 3 3 4 q 2 -3 1 -6 q 6 4 2 12 q -3 3 -6 0 z" fill="${dh===1?'var(--indigo)':'var(--vermilion)'}"/>`;
-    if(dh===1) dhwBody += `<text x="529" y="422" font-size="10" text-anchor="middle" fill="var(--ink-mid)" font-family="var(--font-mono)">eco</text>`;
-  } else if(dh===2){ // エコキュート:タンク
-    dhwBody += `<rect x="552" y="336" width="26" height="${groundY-336}" rx="4" fill="#e8e0c8" stroke="var(--ink)" stroke-width="1.5"/>
+  if(dh===0||dh===1){
+    dhwBody += `<path d="M 526 384 q -4 -6 0 -10 q 2 3 3 4 q 2 -3 1 -6 q 6 4 2 12 q -3 3 -6 0 z" fill="${dh===1?'var(--indigo)':'var(--accent)'}"/>`;
+    if(dh===1) dhwBody += `<text x="529" y="422" font-size="10" text-anchor="middle" fill="var(--mid)" font-family="var(--font-mono)">eco</text>`;
+  } else if(dh===2){
+    dhwBody += `<rect x="552" y="336" width="26" height="${groundY-336}" rx="4" fill="#efece2" stroke="var(--ink)" stroke-width="1.5"/>
       <path d="M 522 380 q 4 -8 12 0" fill="none" stroke="var(--indigo)" stroke-width="2"/>
       <path d="M 520 390 q 6 -10 16 0" fill="none" stroke="var(--indigo)" stroke-width="2"/>`;
-  } else { // 太陽熱:右屋根面に集熱パネル(屋根の勾配から座標を計算)
+  } else { // 太陽熱:右屋根面に集熱パネル
     const rex=Rr+28-ridgeX, rey=eaveY-ridgeY, rlen=Math.hypot(rex,rey);
-    const rux=rex/rlen, ruy=rey/rlen;          // 棟→右軒の向き
-    const rnx=ruy, rny=-rux;                   // 屋根面の上向き法線
-    const t0=26, t1=118, off=5, thick=12;
+    const rux=rex/rlen, ruy=rey/rlen, rnx=ruy, rny=-rux;
+    const t0=isOM?134:26, t1=t0+(isOM?76:92), off=5, thick=12; // OM集熱面と重ならない位置に
     const pax=ridgeX+rux*t0+rnx*off, pay=ridgeY+ruy*t0+rny*off;
     const pbx=ridgeX+rux*t1+rnx*off, pby=ridgeY+ruy*t1+rny*off;
     dhwBody += `<polygon points="${pax},${pay} ${pbx},${pby} ${pbx+rnx*thick},${pby+rny*thick} ${pax+rnx*thick},${pay+rny*thick}" fill="#5a4a2a" stroke="var(--ink)" stroke-width="1.2"/>
       <path d="M 526 384 q -4 -6 0 -10 q 2 3 3 4 q 2 -3 1 -6 q 6 4 2 12 q -3 3 -6 0 z" fill="var(--ochre)"/>
-      <circle cx="560" cy="352" r="8" fill="none" stroke="var(--vermilion)" stroke-width="2"/>
-      <line x1="560" y1="340" x2="560" y2="336" stroke="var(--vermilion)" stroke-width="2"/>`;
+      <circle cx="560" cy="352" r="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
+      <line x1="560" y1="340" x2="560" y2="336" stroke="var(--accent)" stroke-width="2"/>`;
   }
   g += zone("dhw", dhwBody,
     `<rect class="hit" x="506" y="330" width="76" height="${groundY-330+2}"/>`,
     529, 384, "給湯");
 
-  /* --- 換気(小屋裏の換気ユニット。窓・壁と重ならない位置) --- */
+  /* --- 換気(小屋裏の換気ユニット) --- */
   const vt = P.vent;
   const vcx = ridgeX+80, vcy = ceilTop-24;
-  let ventBody = `<line x1="${vcx}" y1="${vcy+8}" x2="${vcx}" y2="${ceilTop}" stroke="var(--ink-mid)" stroke-width="2"/>`;
-  if(vt===0){
-    ventBody += `<circle cx="${vcx}" cy="${vcy}" r="10" fill="#faf5e6" stroke="var(--ink)" stroke-width="1.5"/>` +
+  let ventBody = `<line x1="${vcx}" y1="${vcy+8}" x2="${vcx}" y2="${ceilTop}" stroke="var(--mid)" stroke-width="2"/>`;
+  if(vt===0 && !isOMX(P)){
+    ventBody += `<circle cx="${vcx}" cy="${vcy}" r="10" fill="#fcfbf7" stroke="var(--ink)" stroke-width="1.5"/>` +
       [20,140,260].map(a=>`<path d="M ${vcx} ${vcy} L ${vcx+7*Math.cos(a*Math.PI/180)} ${vcy+7*Math.sin(a*Math.PI/180)}" stroke="var(--ink)" stroke-width="1.5"/>`).join("");
   } else {
-    ventBody += `<rect x="${vcx-22}" y="${vcy-11}" width="44" height="22" fill="#faf5e6" stroke="var(--indigo)" stroke-width="2"/>
-      <path d="M ${vcx-16} ${vcy-4} h 14 m -4 -4 l 4 4 l -4 4" fill="none" stroke="var(--vermilion)" stroke-width="1.6"/>
+    ventBody += `<rect x="${vcx-22}" y="${vcy-11}" width="44" height="22" fill="#fcfbf7" stroke="var(--indigo)" stroke-width="2"/>
+      <path d="M ${vcx-16} ${vcy-4} h 14 m -4 -4 l 4 4 l -4 4" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
       <path d="M ${vcx+16} ${vcy+4} h -14 m 4 -4 l -4 4 l 4 4" fill="none" stroke="var(--indigo)" stroke-width="1.6"/>`;
   }
   g += zone("vent", ventBody,
     `<rect class="hit" x="${vcx-44}" y="${ceilTop-46}" width="88" height="44"/>`,
     vcx, vcy, "換気");
 
-  /* --- 照明(1階の天井から) --- */
+  /* --- 照明 --- */
   const lampY = two ? f2Bot : ceilBot;
   const led = P.light===1;
   g += zone("light",
     `<line x1="${ridgeX}" y1="${lampY}" x2="${ridgeX}" y2="${lampY+18}" stroke="var(--ink)" stroke-width="1.5"/>
      <path d="M ${ridgeX-11} ${lampY+30} q 11 -18 22 0 z" fill="${led?'#f5e6b8':'#e8d89a'}" stroke="var(--ink)" stroke-width="1.5"/>
      <circle cx="${ridgeX}" cy="${lampY+33}" r="2.5" fill="${led?'var(--ochre)':'#c8b464'}"/>` +
-    (led?`<text x="${ridgeX+16}" y="${lampY+34}" font-size="9" fill="var(--ink-mid)" font-family="var(--font-mono)">LED</text>`:""),
+    (led?`<text x="${ridgeX+16}" y="${lampY+34}" font-size="9" fill="var(--mid)" font-family="var(--font-mono)">LED</text>`:""),
     `<rect class="hit" x="${ridgeX-28}" y="${lampY}" width="56" height="52"/>`,
     ridgeX, lampY+24, "照明");
 
   /* --- 家族 --- */
   let fam="";
   for(let i=0;i<state.family;i++){
-    const px = 250 + i*36, base=floorTop-2, hgt=(i%3===2)?26:34; // 3人目ごとに子ども
+    const px = 250 + i*36, base=floorTop-2, hgt=(i%3===2)?26:34;
     fam += `<circle cx="${px}" cy="${base-hgt}" r="${hgt>30?6.5:5.5}" fill="none" stroke="var(--ink)" stroke-width="2"/>
       <path d="M ${px} ${base-hgt+7} L ${px} ${base-10} M ${px-8} ${base-hgt+14} L ${px} ${base-hgt+20} L ${px+8} ${base-hgt+14} M ${px-6} ${base} L ${px} ${base-10} L ${px+6} ${base}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>`;
   }
-  g += `<g opacity=".75">${fam}</g>`;
+  g += `<g opacity=".7">${fam}</g>`;
 
   return g;
 }
+function isOMX(parts){ return parts.hvac===6; }
 
-/* 斜線ハッチ(断熱なしの表現) */
 function hatch(x,y,w,h){
-  let s=`<g stroke="var(--ink-faint)" stroke-width="1">`;
+  let s=`<g stroke="#c9c4b8" stroke-width="1">`;
   for(let i=0;i<w+h;i+=7){
     const x1=Math.max(x,x+i-h), y1=Math.min(y+h,y+i);
     const x2=Math.min(x+i,x+w), y2=Math.max(y,y+i-w);
@@ -884,7 +1251,6 @@ function hatch(x,y,w,h){
   return s+"</g>";
 }
 
-/* ゾーン共通:本体 + ヒット領域 + タップ印 */
 function zone(key, body, hit, dotX, dotY, label){
   const sel = state.selected===key;
   return `<g class="zone${sel?" sel":""}" data-zone="${key}" role="button" tabindex="0" aria-pressed="${sel}" aria-label="${label}をえらぶ">
@@ -898,46 +1264,49 @@ function zone(key, body, hit, dotX, dotY, label){
    ================================================================ */
 function picto(part, i){
   const o = OPT[part].opts[i];
-  const W=88,H=52;
+  const W=88,H=54;
   let b="";
   if(part==="ceiling"||part==="wall"||part==="floor"){
     const t=[0,7,13,20][o.lv];
     b = `<line x1="10" y1="14" x2="78" y2="14" stroke="var(--ink)" stroke-width="2.5"/>
-         <line x1="10" y1="${16+22}" x2="78" y2="${16+22}" stroke="var(--ink)" stroke-width="2.5"/>` +
-        (t>0 ? `<rect x="12" y="${26-t/2+1}" width="64" height="${t}" fill="${INSUL_COL[o.lv]}"/>`
-             : `<line x1="16" y1="34" x2="30" y2="18" stroke="var(--ink-faint)"/><line x1="34" y1="34" x2="48" y2="18" stroke="var(--ink-faint)"/><line x1="52" y1="34" x2="66" y2="18" stroke="var(--ink-faint)"/>`);
+         <line x1="10" y1="38" x2="78" y2="38" stroke="var(--ink)" stroke-width="2.5"/>` +
+        (t>0 ? `<rect x="12" y="${27-t/2}" width="64" height="${t}" fill="${INSUL_COL[o.lv]}"/>`
+             : `<line x1="16" y1="34" x2="30" y2="18" stroke="#c9c4b8"/><line x1="34" y1="34" x2="48" y2="18" stroke="#c9c4b8"/><line x1="52" y1="34" x2="66" y2="18" stroke="#c9c4b8"/>`);
   }
   else if(part==="window"){
-    const frameCol=["#8f8a7d","#8f8a7d","#6f6a5d","#efe9da"][o.lv];
+    const frameCol=["#9a958a","#9a958a","#6f6a5d","#e2ded2"][o.lv];
     const panes=[1,2,2,3][o.lv];
-    b = `<rect x="26" y="6" width="36" height="40" fill="#dfe8ee" stroke="${frameCol}" stroke-width="4"/>`;
+    b = `<rect x="26" y="6" width="36" height="42" fill="#dfe8ee" stroke="${frameCol}" stroke-width="4"/>`;
     const gap=36/(panes+1);
-    for(let p=1;p<=panes;p++) b+=`<line x1="${26+gap*p}" y1="9" x2="${26+gap*p}" y2="43" stroke="${o.lv===2?'#4a7a6a':'#7a92a2'}" stroke-width="2"/>`;
+    for(let p=1;p<=panes;p++) b+=`<line x1="${26+gap*p}" y1="9" x2="${26+gap*p}" y2="45" stroke="${o.lv===2?'#4a7a6a':'#7a92a2'}" stroke-width="2"/>`;
   }
   else if(part==="vent"){
     b = i===0
-      ? `<circle cx="44" cy="26" r="13" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M44 26 L52 18 M44 26 L36 20 M44 26 L46 37" stroke="var(--ink)" stroke-width="2"/>`
-      : `<rect x="24" y="12" width="40" height="28" fill="none" stroke="var(--indigo)" stroke-width="2.5"/><path d="M30 20 h20 m-5 -5 l5 5 l-5 5" stroke="var(--vermilion)" stroke-width="2" fill="none"/><path d="M58 32 h-20 m5 -5 l-5 5 l5 5" stroke="var(--indigo)" stroke-width="2" fill="none"/>`;
+      ? `<circle cx="44" cy="27" r="13" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M44 27 L52 19 M44 27 L36 21 M44 27 L46 38" stroke="var(--ink)" stroke-width="2"/>`
+      : `<rect x="24" y="13" width="40" height="28" fill="none" stroke="var(--indigo)" stroke-width="2.5"/><path d="M30 21 h20 m-5 -5 l5 5 l-5 5" stroke="var(--accent)" stroke-width="2" fill="none"/><path d="M58 33 h-20 m5 -5 l-5 5 l5 5" stroke="var(--indigo)" stroke-width="2" fill="none"/>`;
   }
   else if(part==="hvac"){
-    if(i===2) b=`<rect x="28" y="14" width="32" height="30" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M40 38 q -5 -6 0 -11 q 2 4 4 5 q 3 -4 1 -8 q 7 5 3 14 q -4 4 -8 0 z" fill="var(--vermilion)"/>`;
-    else if(i===3) b=`<line x1="14" y1="38" x2="74" y2="38" stroke="var(--ink)" stroke-width="2.5"/><path d="M20 30 q 6 -10 13 0 q 6 10 13 0 q 6 -10 13 0" fill="none" stroke="var(--vermilion)" stroke-width="2.5"/>`;
-    else b=`<rect x="20" y="10" width="48" height="16" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M28 32 q 5 6 0 12 M42 32 q 5 6 0 12 M56 32 q 5 6 0 12" fill="none" stroke="${i===1?'var(--vermilion)':'var(--ink-faint)'}" stroke-width="2"/>` + (i===1?`<circle cx="62" cy="14" r="3" fill="var(--vermilion)"/>`:"");
+    if(i===2) b=`<rect x="28" y="15" width="32" height="30" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M40 39 q -5 -6 0 -11 q 2 4 4 5 q 3 -4 1 -8 q 7 5 3 14 q -4 4 -8 0 z" fill="var(--accent)"/>`;
+    else if(i===3) b=`<line x1="14" y1="39" x2="74" y2="39" stroke="var(--ink)" stroke-width="2.5"/><path d="M20 31 q 6 -10 13 0 q 6 10 13 0 q 6 -10 13 0" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
+    else if(i===4) b=`<polygon points="18,22 44,6 70,22" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="34" y="12" width="20" height="9" fill="var(--ink)"/><path d="M30 30 v12 M44 30 v14 M58 30 v12" stroke="var(--indigo)" stroke-width="2.5"/><path d="M27 46 l3 -4 l3 4 M41 48 l3 -4 l3 4 M55 46 l3 -4 l3 4" fill="none" stroke="var(--indigo)" stroke-width="1.6"/>`;
+    else if(i===5) b=`<polygon points="14,26 44,8 74,26" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="44" y="12" width="24" height="7" fill="#4a3a24" transform="rotate(-31 44 19)"/><circle cx="20" cy="10" r="6" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M40 26 C 50 34, 40 40, 44 48" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="4 3"/>`;
+    else if(i===6) b=`<polygon points="14,26 44,8 74,26" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="44" y="11" width="26" height="8" fill="#22354a" transform="rotate(-31 44 19)"/><path d="M30 34 v12 M44 34 v14 M58 34 v12" stroke="var(--indigo)" stroke-width="2.4"/><path d="M20 48 q 4 -6 8 0" fill="none" stroke="var(--ochre)" stroke-width="2"/>`;
+    else b=`<rect x="20" y="11" width="48" height="16" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M28 33 q 5 6 0 12 M42 33 q 5 6 0 12 M56 33 q 5 6 0 12" fill="none" stroke="${i===1?'var(--accent)':'#b9b4a8'}" stroke-width="2"/>` + (i===1?`<circle cx="62" cy="15" r="3" fill="var(--accent)"/>`:"");
   }
   else if(part==="dhw"){
-    if(i===2) b=`<rect x="30" y="8" width="20" height="38" rx="4" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M55 22 q 5 -8 12 0 M53 32 q 7 -10 16 0" fill="none" stroke="var(--indigo)" stroke-width="2"/>`;
-    else if(i===3) b=`<circle cx="30" cy="16" r="8" fill="none" stroke="var(--vermilion)" stroke-width="2"/><polygon points="44,26 70,40 78,40 54,26" fill="#5a4a2a"/><path d="M36 44 q -4 -6 0 -10 q 4 4 4 -4 q 6 6 1 13 q -3 3 -5 1 z" fill="var(--ochre)"/>`;
-    else b=`<rect x="30" y="10" width="28" height="36" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M44 38 q -5 -7 0 -12 q 2 4 4 5 q 2 -4 1 -7 q 7 6 3 14 q -4 4 -8 0 z" fill="${i===1?'var(--indigo)':'var(--vermilion)'}"/>` + (i===1?`<text x="44" y="54" font-size="9" text-anchor="middle" fill="var(--ink-mid)" font-family="var(--font-mono)">eco</text>`:"");
+    if(i===2) b=`<rect x="30" y="9" width="20" height="38" rx="4" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M55 23 q 5 -8 12 0 M53 33 q 7 -10 16 0" fill="none" stroke="var(--indigo)" stroke-width="2"/>`;
+    else if(i===3) b=`<circle cx="30" cy="16" r="8" fill="none" stroke="var(--accent)" stroke-width="2"/><polygon points="44,27 70,41 78,41 54,27" fill="#5a4a2a"/><path d="M36 45 q -4 -6 0 -10 q 4 4 4 -4 q 6 6 1 13 q -3 3 -5 1 z" fill="var(--ochre)"/>`;
+    else b=`<rect x="30" y="11" width="28" height="36" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M44 39 q -5 -7 0 -12 q 2 4 4 5 q 2 -4 1 -7 q 7 6 3 14 q -4 4 -8 0 z" fill="${i===1?'var(--indigo)':'var(--accent)'}"/>`;
   }
   else if(part==="light"){
     b = i===0
-      ? `<circle cx="44" cy="22" r="11" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M40 33 h8 v6 h-8 z" fill="var(--ink)"/><path d="M44 4 v6 M28 10 l4 4 M60 10 l-4 4" stroke="var(--ochre)" stroke-width="2"/>`
-      : `<path d="M33 26 q 11 -18 22 0 z" fill="#f5e6b8" stroke="var(--ink)" stroke-width="2"/><circle cx="44" cy="29" r="3" fill="var(--ochre)"/><text x="44" y="46" font-size="10" text-anchor="middle" fill="var(--ink-mid)" font-family="var(--font-mono)">LED</text>`;
+      ? `<circle cx="44" cy="23" r="11" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M40 34 h8 v6 h-8 z" fill="var(--ink)"/><path d="M44 5 v6 M28 11 l4 4 M60 11 l-4 4" stroke="var(--ochre)" stroke-width="2"/>`
+      : `<path d="M33 27 q 11 -18 22 0 z" fill="#f5e6b8" stroke="var(--ink)" stroke-width="2"/><circle cx="44" cy="30" r="3" fill="var(--ochre)"/><text x="44" y="47" font-size="10" text-anchor="middle" fill="var(--mid)" font-family="var(--font-mono)">LED</text>`;
   }
   else if(part==="pv"){
     const n=Math.round(o.kw/2);
-    if(n===0) b=`<line x1="20" y1="40" x2="68" y2="12" stroke="var(--ink-faint)" stroke-width="2" stroke-dasharray="4 3"/>`;
-    else{ for(let p=0;p<n;p++){ const off=p*15; b+=`<polygon points="${20+off},40 ${34+off},32 ${34+off+6},38 ${20+off+6},46" fill="#2b3a4a" transform="translate(0,-8) rotate(-8 44 26)"/>`; } }
+    if(n===0) b=`<line x1="20" y1="41" x2="68" y2="13" stroke="#c9c4b8" stroke-width="2" stroke-dasharray="4 3"/>`;
+    else{ for(let p=0;p<n;p++){ const off=p*15; b+=`<polygon points="${20+off},41 ${34+off},33 ${34+off+6},39 ${20+off+6},47" fill="#2b3a4a" transform="translate(0,-8) rotate(-8 44 27)"/>`; } }
   }
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${b}</svg>`;
 }
@@ -947,13 +1316,13 @@ function renderSheet(){
   const key = state.selected;
   if(!key){
     el.innerHTML = `<div class="sheet-empty">
-      <svg width="60" height="52" viewBox="0 0 60 52">
-        <polygon points="8,26 30,8 52,26" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
-        <rect x="14" y="26" width="32" height="20" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
-        <circle cx="46" cy="18" r="7" fill="none" stroke="var(--vermilion)" stroke-width="2"><animate attributeName="r" values="5;9;5" dur="2s" repeatCount="indefinite"/></circle>
-        <circle cx="46" cy="18" r="2.5" fill="var(--vermilion)"/>
+      <svg width="64" height="56" viewBox="0 0 64 56">
+        <polygon points="8,28 32,8 56,28" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+        <rect x="15" y="28" width="34" height="21" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+        <circle cx="49" cy="19" r="7" fill="none" stroke="var(--accent)" stroke-width="2"><animate attributeName="r" values="5;9;5" dur="2s" repeatCount="indefinite"/></circle>
+        <circle cx="49" cy="19" r="2.5" fill="var(--accent)"/>
       </svg>
-      <p>上の家の <b style="color:var(--vermilion)">◎</b> をタップしてみてください。<br>選ぶだけで、右の光熱費がすぐ変わります。</p>
+      <p>上の家の <b style="color:var(--accent)">◎</b> をタップしてみてください。<br>選ぶだけで、右の光熱費がすぐ変わります。</p>
     </div>`;
     return;
   }
@@ -977,7 +1346,58 @@ function renderSheet(){
     </button>`;
   });
   el.innerHTML = `<div class="sheet-head"><h2>${part.label}</h2><span class="sub">タップでえらぶ ▸ 金額は1年間の光熱費の変化</span></div>
-  <div class="cards">${cards}</div>`;
+  <div class="cards">${cards}</div>${advHTML(key)}`;
+}
+
+/* くわしく設定(部位ごとの詳細仕様) */
+function advToggleRow(label, opts, cur, attr, note){
+  return `<div class="adv"><div class="adv-body"><div class="adv-row"><span class="adv-label">${label}</span>${
+    opts.map(([n,v])=>`<button class="adv-chip${cur===v?" sel":""}" data-${attr}="${v}">${n}</button>`).join("")
+  }${note?`<span class="adv-u" style="color:var(--mid)">${note}</span>`:""}</div></div></div>`;
+}
+function advHTML(key){
+  const a = state.adv;
+  if(key==="ceiling"||key==="wall"||key==="floor"){
+    const cur = a[key];
+    let body = "";
+    if(cur){
+      const u = uFromIns(cur.mat, cur.thk);
+      body = `<div class="adv-body">
+        <div class="adv-row"><span class="adv-label">断熱材</span>${INSUL_MATS.map((m,i)=>
+          `<button class="adv-chip${i===cur.mat?" sel":""}" data-advmat="${i}">${m.name}</button>`).join("")}</div>
+        <div class="adv-row"><span class="adv-label">厚み</span>
+          <input type="range" class="adv-thk" min="0" max="300" step="5" value="${cur.thk}" aria-label="断熱材の厚み(ミリメートル)">
+          <span class="adv-u"><b class="adv-thk-val">${cur.thk}</b>mm → U値 <b class="adv-u-val">${u.toFixed(2)}</b> W/㎡K</span>
+          <button class="adv-reset" data-advreset="1">カードの標準にもどす</button></div>
+      </div>`;
+    }
+    return `<div class="adv"><button class="adv-toggle${cur?" active":""}" data-advtoggle="1" aria-expanded="${!!cur}">くわしく設定(断熱材の種類・厚み)${cur?" ●":" ▾"}</button>${body}</div>`;
+  }
+  if(key==="window"){
+    return `<div class="adv"><div class="adv-body"><div class="adv-row"><span class="adv-label">日よけ</span>${
+      SHADES.map((sd,i)=>`<button class="adv-chip${state.adv.shade===i?" sel":""}" data-advshade="${i}">${sd.name}</button>`).join("")
+    }<span class="adv-u" style="color:var(--mid)">夏の日差しをカットして冷房費を削減</span></div></div></div>`;
+  }
+  if(key==="dhw"){
+    return advToggleRow("節湯・配管", [["ふつう",0],["節湯水栓+高断熱配管",1]], state.adv.dhwSave, "advdhw", "お湯のムダを約13%削減");
+  }
+  if(key==="light"){
+    return advToggleRow("センサー", [["なし",0],["人感センサー・調光あり",1]], state.adv.lightSens, "advlight", "つけっぱなしを防いで約2割削減");
+  }
+  if(key==="pv"){
+    return `<div class="adv"><div class="adv-body">
+      <div class="adv-row"><span class="adv-label">設置方位</span>
+        <button class="adv-chip${state.adv.pvDir===0?" sel":""}" data-advpvdir="0">南向き</button>
+        <button class="adv-chip${state.adv.pvDir===1?" sel":""}" data-advpvdir="1">東・西向き(発電▲15%)</button></div>
+      <div class="adv-row"><span class="adv-label">蓄電池</span>
+        <button class="adv-chip${state.adv.battery===0?" sel":""}" data-advbatt="0">なし</button>
+        <button class="adv-chip${state.adv.battery===1?" sel":""}" data-advbatt="1">あり(自家消費が増える)</button></div>
+    </div></div>`;
+  }
+  if(key==="vent"){
+    return `<div class="adv"><div class="adv-body"><span class="adv-u" style="color:var(--mid)">換気ファンの消費電力(第3種:約120kWh/年・第1種:約330kWh/年)も光熱費に含めています</span></div></div>`;
+  }
+  return "";
 }
 
 /* ================================================================
@@ -986,8 +1406,9 @@ function renderSheet(){
 function renderResults(){
   const r = calc(state.parts);
   const base = calc(ERAS[state.era].parts);
+  const ref = calc(REF_PARTS);
+  const bei = r.primaryGJ / ref.primaryGJ;
 
-  // 年間光熱費(売電が上回る場合は「実質0円+黒字」表記)
   if(r.total < 0){
     $("costBig").innerHTML = `実質 ¥0<small>/年</small>`;
     $("costSub").textContent = `売電収入が上回り、年間約¥${yenAbs(r.total)}の黒字`;
@@ -998,27 +1419,35 @@ function renderResults(){
   const d = base.total - r.total;
   const pill = $("deltaPill");
   if(Math.abs(d) < 500){
-    pill.className="delta-pill"; pill.innerHTML=`同じ年代の標準的な家と <b style="color:var(--ink-mid)">同水準</b>`;
+    pill.className="delta-pill"; pill.innerHTML=`同じ年代の標準的な家と <b style="color:var(--mid)">同水準</b>`;
   } else if(d>0){
     pill.className="delta-pill"; pill.innerHTML=`同じ年代の標準的な家より <b>▼${yenAbs(d)}円/年</b> おトク`;
   } else {
     pill.className="delta-pill worse"; pill.innerHTML=`同じ年代の標準的な家より <b>▲${yenAbs(d)}円/年</b> 高くなります`;
   }
 
-  // 断熱等級
   const gb = $("gradeBadge");
   if(r.region===8){
-    gb.innerHTML = `<span style="font-size:1rem">8地域(沖縄)は等級基準の対象外</span>`;
+    gb.innerHTML = `<span style="font-size:1.05rem">8地域(沖縄)は等級基準の対象外</span>`;
   } else if(r.grade){
-    gb.innerHTML = `断熱等級 <span class="num">${r.grade}</span> <span style="font-size:.85rem">相当</span>`;
+    gb.innerHTML = `断熱等級 <span class="num">${r.grade}</span> <span style="font-size:.9rem">相当</span>`;
   } else {
-    gb.innerHTML = `<span style="font-size:1.05rem">等級4未満(むかしの水準)</span>`;
+    gb.innerHTML = `<span style="font-size:1.1rem">等級4未満(むかしの水準)</span>`;
   }
-  $("uaMono").textContent = `UA ${r.ua.toFixed(2)} W/㎡K・小さいほど高断熱`;
+  $("uaMono").textContent = `UA ${r.ua.toFixed(2)} W/㎡K・ηAC ${r.etaAC.toFixed(1)}(いずれも小さいほど高性能)`;
   renderGauge(r);
+
+  // 一次エネルギー
+  const beiPct = Math.round(bei*100);
+  let beiGrade = "基準未満";
+  if(bei<=0.8) beiGrade = "一次エネ等級6相当"; else if(bei<=0.9) beiGrade = "一次エネ等級5相当"; else if(bei<=1.0) beiGrade = "一次エネ等級4相当";
+  $("energyRows").innerHTML = `
+    <div class="row"><span>設計一次エネルギー</span><b>${r.primaryGJ.toFixed(1)} GJ/年</b></div>
+    <div class="row"><span>省エネ基準の家との比(BEI相当)</span><b>${beiPct}%${bei<=1?` ・ ${beiGrade}`:""}</b></div>`;
+
+  renderLossBar(r);
   renderChart(r);
 
-  // ミニ行
   let rows = `
     <div class="row"><span>暖房</span><b>¥${yen(r.costH)}</b></div>
     <div class="row"><span>冷房</span><b>¥${yen(r.costC)}</b></div>
@@ -1028,16 +1457,18 @@ function renderResults(){
   rows += `<div class="row"><span>CO₂排出</span><b>${yen(r.co2)}kg/年(スギ約${Math.round(r.co2/8.8)}本分)</b></div>`;
   $("miniRows").innerHTML = rows;
 
-  // モバイルバー
   $("mCost").innerHTML = r.total<0 ? `実質¥0<small>/年</small>` : `¥${yen(r.total)}<small>/年</small>`;
   $("mGrade").textContent = r.region===8 ? "8地域" : (r.grade ? `断熱等級${r.grade}相当` : "等級4未満");
+
+  // 3D HUD(表示中なら更新)
+  $("hudCost").textContent = r.total<0 ? "実質¥0" : `¥${yen(r.total)}`;
+  $("hudGrade").textContent = r.region===8 ? "—" : (r.grade ? `${r.grade} 相当` : "4未満");
+  $("hudBei").textContent = `${beiPct}%`;
 }
 
-/* 断熱ゲージ:UA値スケール + 等級の目盛 */
 function renderGauge(r){
   const svg=$("gauge");
-  const W=330,x0=6,x1=324,y=34;
-  // UA 3.0(左端・低性能) → 0.15(右端・高性能) 対数スケール
+  const x0=6,x1=344,y=34;
   const pos = ua => {
     const t=(Math.log(3.0)-Math.log(Math.max(ua,0.15)))/(Math.log(3.0)-Math.log(0.15));
     return x0+(x1-x0)*Math.min(Math.max(t,0),1);
@@ -1046,39 +1477,56 @@ function renderGauge(r){
   if(r.region!==8){
     [[4,"等級4"],[5,"5"],[6,"6"],[7,"7"]].forEach(([gn,lab])=>{
       const ua=GRADE_UA[gn][r.region], x=pos(ua);
-      s+=`<line x1="${x}" y1="${y-6}" x2="${x}" y2="${y+6}" stroke="var(--ink-mid)" stroke-width="1"/>
-          <text x="${x}" y="${y+20}" font-size="9.5" text-anchor="middle" fill="var(--ink-mid)" font-family="var(--font-mono)">${lab}</text>`;
+      s+=`<line x1="${x}" y1="${y-6}" x2="${x}" y2="${y+6}" stroke="var(--mid)" stroke-width="1"/>
+          <text x="${x}" y="${y+21}" font-size="10.5" text-anchor="middle" fill="var(--mid)" font-family="var(--font-mono)">${lab}</text>`;
     });
   }
-  s+=`<text x="${x0}" y="${y+20}" font-size="9" fill="var(--ink-mid)" font-family="var(--font-mono)">低</text>
-      <text x="${x1}" y="${y+20}" font-size="9" text-anchor="end" fill="var(--ink-mid)" font-family="var(--font-mono)">高</text>`;
-  // 現在位置
+  s+=`<text x="${x0}" y="${y+21}" font-size="10" fill="var(--mid)" font-family="var(--font-mono)">低</text>
+      <text x="${x1}" y="${y+21}" font-size="10" text-anchor="end" fill="var(--mid)" font-family="var(--font-mono)">高</text>`;
   const cx=pos(r.ua);
-  s+=`<polygon points="${cx},${y-7} ${cx-6},${y-17} ${cx+6},${y-17}" fill="var(--vermilion)"/>
-      <text x="${cx}" y="${y-22}" font-size="10" text-anchor="middle" fill="var(--vermilion)" font-family="var(--font-mono)">${r.ua.toFixed(2)}</text>`;
+  s+=`<polygon points="${cx},${y-7} ${cx-6},${y-17} ${cx+6},${y-17}" fill="var(--accent)"/>
+      <text x="${cx}" y="${y-22}" font-size="11" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)">${r.ua.toFixed(2)}</text>`;
   svg.innerHTML=s;
 }
 
-/* 月別積み上げ棒グラフ */
+/* 部位別熱損失バー */
+function renderLossBar(r){
+  const svg=$("lossBar");
+  const W=350, x0=2, bw=W-4, y=6, h=20;
+  const cols={天井:"#8fa8bf",壁:"#6f8aa4",床:"#a4988a",窓:"#c04a1a",換気:"#9a958a"};
+  const total = Object.values(r.loss).reduce((a,b)=>a+b,0);
+  let s="", x=x0, idx=0;
+  Object.entries(r.loss).forEach(([k,v])=>{
+    const w = v/total*bw;
+    s += `<rect x="${x}" y="${y}" width="${Math.max(w-1,0)}" height="${h}" fill="${cols[k]}"/>`;
+    // ラベルはバーの下に墨色で(バー内白文字はコントラスト不足)。隣と重ならないよう2段互い違い
+    const cx = Math.min(Math.max(x+w/2, 16), W-24);
+    const ly = (idx%2===0) ? y+h+13 : y+h+27;
+    s += `<line x1="${x+w/2}" y1="${y+h}" x2="${x+w/2}" y2="${ly-9}" stroke="var(--line)" stroke-width="1"/>`;
+    s += `<text x="${cx}" y="${ly}" font-size="10" text-anchor="middle" fill="var(--ink)" font-family="var(--font-mono)">${k}${Math.round(v/total*100)}%</text>`;
+    x += w; idx++;
+  });
+  svg.innerHTML=s;
+}
+
 function renderChart(r){
   const svg=$("chart");
-  const W=330,H=150,px=24,pb=20,pt=8;
+  const W=350,H=150,px=30,pb=20,pt=8;
   const maxM = Math.max(...r.monthly.map(m=>m.h+m.c+m.w+m.b), 1);
   const bw=(W-px-6)/12;
   let s="";
-  const cols={h:"#a83232",c:"#3a5a7a",w:"#b08a3e",b:"#8a857c"};
+  const cols={h:"#c04a1a",c:"#3f5f7f",w:"#b08a3e",b:"#8f8a80"};
   r.monthly.forEach((m,i)=>{
     let yTop=H-pb;
     const x=px+i*bw+2;
     ["b","w","c","h"].forEach(k=>{
-      const h=(m[k]/maxM)*(H-pb-pt);
-      if(h>0.5){ yTop-=h; s+=`<rect x="${x}" y="${yTop}" width="${bw-4}" height="${h}" fill="${cols[k]}" opacity=".92"/>`; }
+      const hh=(m[k]/maxM)*(H-pb-pt);
+      if(hh>0.5){ yTop-=hh; s+=`<rect x="${x}" y="${yTop}" width="${bw-4}" height="${hh}" fill="${cols[k]}" opacity=".92"/>`; }
     });
-    s+=`<text x="${x+(bw-4)/2}" y="${H-6}" font-size="8.5" text-anchor="middle" fill="var(--ink-mid)" font-family="var(--font-mono)">${i+1}</text>`;
+    s+=`<text x="${x+(bw-4)/2}" y="${H-6}" font-size="9" text-anchor="middle" fill="var(--mid)" font-family="var(--font-mono)">${i+1}</text>`;
   });
   s+=`<line x1="${px}" y1="${H-pb}" x2="${W-4}" y2="${H-pb}" stroke="var(--ink)" stroke-width="1.2"/>`;
-  // 縦軸の目安(最大月)
-  s+=`<text x="${px-3}" y="${pt+8}" font-size="8.5" text-anchor="end" fill="var(--ink-mid)" font-family="var(--font-mono)">約¥${yen(maxM)}</text>`;
+  s+=`<text x="${px+4}" y="${pt+8}" font-size="9" fill="var(--mid)" font-family="var(--font-mono)">最大月 約¥${yen(maxM)}</text>`;
   svg.innerHTML=s;
 }
 
@@ -1088,9 +1536,22 @@ function renderChart(r){
 function renderBasics(){
   $("areaVal").innerHTML = `${state.area}<small>㎡(約${Math.round(state.area/3.306)}坪)</small>`;
   $("area").setAttribute("aria-valuetext", `${state.area}平方メートル、約${Math.round(state.area/3.306)}坪`);
-  $("regionBadge").textContent = REGIONS[PREFS[state.pref]].name;
+  $("regionBadge").textContent = REGIONS[regionOf()].name + (state.regionSel? "(指定)":"");
+  $("regionSel").value = String(state.regionSel);
   document.querySelectorAll("#stories button").forEach(b=>{
     const on = +b.dataset.v===state.stories;
+    b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
+  });
+  document.querySelectorAll("#ceilH button").forEach(b=>{
+    const on = +b.dataset.v===state.ceilH;
+    b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
+  });
+  document.querySelectorAll("#structure button").forEach(b=>{
+    const on = +b.dataset.v===state.structure;
+    b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
+  });
+  document.querySelectorAll("#sched button").forEach(b=>{
+    const on = +b.dataset.v===state.sched;
     b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
   });
   document.querySelectorAll("#family button").forEach((b,i)=>{
@@ -1103,8 +1564,11 @@ function renderBasics(){
   });
 }
 
-function renderHouse(){
-  $("house").innerHTML = houseSVG();
+function renderHouse(){ $("house").innerHTML = houseSVG(); }
+
+/* 寒冷地(1〜4地域)は名乗る等級に届くよう窓を強化したセットを使う */
+function goalParts(gl){
+  return (regionOf() <= 4 && gl.partsCold) ? gl.partsCold : gl.parts;
 }
 
 function renderGoals(){
@@ -1112,7 +1576,7 @@ function renderGoals(){
   $("goals").innerHTML = GOALS.map((gl,i)=>{
     let trialParts;
     if(gl.reset) trialParts = {...ERAS[state.era].parts};
-    else trialParts = {...state.parts, ...gl.parts};
+    else trialParts = {...state.parts, ...goalParts(gl)};
     const t = calc(trialParts);
     const d = t.total - cur.total;
     let sub = "—";
@@ -1122,14 +1586,12 @@ function renderGoals(){
   }).join("");
 }
 
-/* モバイル向けの部位チップ(SVGタップの代替経路) */
 function renderChips(){
   $("partChips").innerHTML = PART_KEYS.map(k=>
     `<button data-zone="${k}"${state.selected===k?' class="sel"':''} aria-pressed="${state.selected===k}">${OPT[k].short}</button>`
   ).join("");
 }
 
-/* 部位を選ぶ(家のタップ・キーボード・チップ共通) */
 function selectZone(key, focusTarget){
   state.selected = key;
   $("hintLine").style.visibility = "hidden";
@@ -1142,21 +1604,784 @@ function renderAll(){
   renderBasics(); renderHouse(); renderChips(); renderSheet(); renderGoals(); renderResults();
 }
 
+/* ================================================================
+   3D ビュー(three.js)
+   実写「風」の外観:漆喰壁+ガルバ屋根+木の玄関、芝生と木立、
+   PV/OM集熱/設備は選択に追従。イントロで一周旋回→正面へ。
+   ================================================================ */
+const V3 = {
+  ready:false, active:false,
+  scene:null, camera:null, renderer:null, canvas:null,
+  house:null, ground:null, clickables:[],
+  anchors:{},              // part → {point:Vector3, dir:Vector3, dist}
+  camState:"idle",         // orbit | idle | anim | focus
+  az:0, el:.3, radius:18, target:null,
+  animFrom:null, animTo:null, animT0:0, animDur:900, afterAnim:null,
+  orbitT0:0, orbitDur:7000,
+  focusPart:null,
+  raycaster:null, pointer:null,
+  hover:null,
+  drag:null,
+  texCache:{},
+};
+
+function tex(name, painter, w=256, h=256, repeat){
+  const key = name;
+  if(V3.texCache[key]) return V3.texCache[key];
+  const cv = document.createElement("canvas"); cv.width=w; cv.height=h;
+  painter(cv.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  if(repeat) t.repeat.set(repeat[0],repeat[1]);
+  V3.texCache[key]=t;
+  return t;
+}
+function noise(ctx,w,h,base,amp,n=900){
+  ctx.fillStyle=base; ctx.fillRect(0,0,w,h);
+  for(let i=0;i<n;i++){
+    ctx.fillStyle=`rgba(0,0,0,${Math.random()*amp})`;
+    ctx.fillRect(Math.random()*w,Math.random()*h,2,2);
+    ctx.fillStyle=`rgba(255,255,255,${Math.random()*amp*.7})`;
+    ctx.fillRect(Math.random()*w,Math.random()*h,2,2);
+  }
+}
+
+function matPlaster(){ return new THREE.MeshStandardMaterial({map:tex("plaster",(c,w,h)=>noise(c,w,h,"#f4f1e9",.05)),roughness:.9,metalness:0}); }
+function matRoof(){ return new THREE.MeshStandardMaterial({map:tex("roof",(c,w,h)=>{
+  noise(c,w,h,"#3d4148",.08);
+  c.strokeStyle="rgba(255,255,255,.12)"; c.lineWidth=2;
+  for(let y=0;y<h;y+=22){ c.beginPath(); c.moveTo(0,y); c.lineTo(w,y); c.stroke(); }
+},256,256,[3,2]),roughness:.7,metalness:.25}); }
+function matGrass(){ return new THREE.MeshStandardMaterial({map:tex("grass",(c,w,h)=>{
+  noise(c,w,h,"#8ba06c",.16,2200);
+},256,256,[10,10]),roughness:1,metalness:0}); }
+function matPave(){ return new THREE.MeshStandardMaterial({map:tex("pave",(c,w,h)=>{
+  noise(c,w,h,"#cfcbc0",.07);
+  c.strokeStyle="rgba(60,55,45,.25)"; c.lineWidth=3;
+  for(let y=0;y<h;y+=42){ c.beginPath(); c.moveTo(0,y); c.lineTo(w,y); c.stroke(); }
+},256,256,[1,4]),roughness:.95}); }
+function matWood(){ return new THREE.MeshStandardMaterial({map:tex("wood",(c,w,h)=>{
+  c.fillStyle="#8a5a34"; c.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=14){
+    c.fillStyle=`rgba(60,30,10,${.12+Math.random()*.15})`;
+    c.fillRect(x,0,5,h);
+  }
+}),roughness:.75}); }
+function matPV(){ return new THREE.MeshStandardMaterial({map:tex("pv",(c,w,h)=>{
+  c.fillStyle="#16233c"; c.fillRect(0,0,w,h);
+  c.strokeStyle="rgba(140,170,210,.5)"; c.lineWidth=2;
+  for(let x=0;x<=w;x+=32){ c.beginPath(); c.moveTo(x,0); c.lineTo(x,h); c.stroke(); }
+  for(let y=0;y<=h;y+=32){ c.beginPath(); c.moveTo(0,y); c.lineTo(w,y); c.stroke(); }
+}),roughness:.35,metalness:.5}); }
+function matCollector(){ return new THREE.MeshStandardMaterial({map:tex("coll",(c,w,h)=>{
+  c.fillStyle="#2e2618"; c.fillRect(0,0,w,h);
+  c.strokeStyle="rgba(255,220,160,.28)"; c.lineWidth=3;
+  for(let x=0;x<=w;x+=42){ c.beginPath(); c.moveTo(x,0); c.lineTo(x,h); c.stroke(); }
+}),roughness:.3,metalness:.4}); }
+function matGlass(){ return new THREE.MeshStandardMaterial({color:0x9fc0d4,roughness:.08,metalness:.55,transparent:true,opacity:.75}); }
+function matPlasterGhost(){ // スケルトン表示用の半透明漆喰壁
+  return new THREE.MeshStandardMaterial({map:tex("plaster",(c,w,h)=>noise(c,w,h,"#f4f1e9",.05)),
+    roughness:.9, transparent:true, opacity:.3, depthWrite:false, side:THREE.DoubleSide});
+}
+function matFloorWood(){ return new THREE.MeshStandardMaterial({map:tex("floorw",(c,w,h)=>{
+  c.fillStyle="#c9a876"; c.fillRect(0,0,w,h);
+  c.strokeStyle="rgba(90,60,30,.35)"; c.lineWidth=2;
+  for(let y=0;y<h;y+=26){ c.beginPath(); c.moveTo(0,y); c.lineTo(w,y); c.stroke(); }
+  for(let i=0;i<300;i++){ c.fillStyle=`rgba(120,80,40,${Math.random()*.08})`; c.fillRect(Math.random()*w,Math.random()*h,20,2); }
+},256,256,[2,2]),roughness:.6}); }
+
+/* ---- 時間帯(朝・昼・夜)のライティング ---- */
+const TODS = [
+  {sun:[20,12,26],  col:0xffc890, int:1.0, hemi:.65, hemiSky:0xf5dcc0, fog:0xe9dfd2, exp:1.02, lamp:1.2, win:.4},
+  {sun:[14,26,18],  col:0xfff1dd, int:1.2, hemi:.95, hemiSky:0xdfeaf4, fog:0xe9efe9, exp:1.0,  lamp:0,   win:0},
+  {sun:[-16,18,-10],col:0x93a7c8, int:.16, hemi:.22, hemiSky:0x33405a, fog:0x1c2432, exp:.92,  lamp:2.2, win:1},
+];
+function applyTod(){
+  const t = TODS[state.tod];
+  const v = $("view3d");
+  v.classList.remove("tod-0","tod-2");
+  if(state.tod===0) v.classList.add("tod-0");
+  if(state.tod===2) v.classList.add("tod-2");
+  document.querySelectorAll("#todSeg button").forEach(b=>{
+    const on = +b.dataset.tod===state.tod;
+    b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
+  });
+  if(!V3.ready) return;
+  V3.sun.position.set(...t.sun);
+  V3.sun.color.setHex(t.col);
+  V3.sun.intensity = t.int;
+  V3.hemi.intensity = t.hemi;
+  V3.hemi.color.setHex(t.hemiSky);
+  V3.scene.fog.color.setHex(t.fog);
+  V3.renderer.toneMappingExposure = t.exp;
+}
+function matUnit(){ return new THREE.MeshStandardMaterial({map:tex("unit",(c,w,h)=>{
+  noise(c,w,h,"#e8e6df",.05);
+  c.strokeStyle="rgba(90,85,75,.4)"; c.lineWidth=2;
+  for(let y=16;y<h;y+=18){ c.beginPath(); c.moveTo(12,y); c.lineTo(w-12,y); c.stroke(); }
+}),roughness:.6,metalness:.2}); }
+
+function setPart(mesh, part){
+  mesh.userData.part = part;
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  V3.clickables.push(mesh);
+  return mesh;
+}
+
+function buildHouse(){
+  const s = state;
+  if(V3.house){ V3.scene.remove(V3.house); V3.house.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); }
+  V3.clickables = [];
+  const g = new THREE.Group();
+
+  const P = s.parts;
+  const W = Math.sqrt(s.area/s.stories);       // 間口(m)
+  const D = W;                                  // 奥行
+  const baseH = 0.5;
+  const hs = s.ceilH + 0.45;                    // 階高
+  const wallH = baseH + hs*s.stories;           // 壁上端
+  const roofRise = (W/2)*0.5;                   // 5寸勾配相当
+  const over = 0.65;                            // 軒の出
+
+  // 基礎
+  const base = new THREE.Mesh(new THREE.BoxGeometry(W+.1, baseH, D+.1),
+    new THREE.MeshStandardMaterial({map:tex("conc",(c,w,h)=>noise(c,w,h,"#b9b5aa",.06)),roughness:.95}));
+  base.position.y = baseH/2;
+  setPart(base,"floor");
+  g.add(base);
+
+  // 壁(4面)— スケルトン表示(半透明)で室内が見える
+  const wallMat = matPlasterGhost();
+  const walls = new THREE.Mesh(new THREE.BoxGeometry(W, wallH-baseH, D), wallMat);
+  walls.position.y = baseH + (wallH-baseH)/2;
+  setPart(walls,"wall");
+  walls.castShadow = false;
+  g.add(walls);
+
+  // 妻壁(東西の三角)。押し出しは壁の内側へ向ける
+  const gableShape = new THREE.Shape();
+  gableShape.moveTo(-D/2,0); gableShape.lineTo(D/2,0); gableShape.lineTo(0,roofRise); gableShape.closePath();
+  const gableGeo = new THREE.ExtrudeGeometry(gableShape,{depth:.12,bevelEnabled:false});
+  [-1,1].forEach(sx=>{
+    const gb = new THREE.Mesh(gableGeo, wallMat);
+    gb.rotation.y = sx>0 ? -Math.PI/2 : Math.PI/2;
+    gb.position.set(sx*(W/2), wallH, 0);
+    setPart(gb,"wall");
+    gb.castShadow = false;
+    g.add(gb);
+  });
+
+  // 屋根(南北スラブ)。棟=x軸方向、rotation.xで勾配をつける
+  const ang = Math.atan2(roofRise, W/2+over);
+  const slopeLen = Math.hypot(W/2+over, roofRise) + .3;
+  const roofMat = matRoof();
+  [1,-1].forEach(sz=>{
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(W+over*2, .14, slopeLen), roofMat);
+    slab.rotation.x = sz*ang;
+    slab.position.set(0, wallH + roofRise/2 + .07, sz*((W/2+over)/2));
+    setPart(slab,"ceiling");
+    g.add(slab);
+  });
+
+  // 南屋根面のローカル系(パネル配置用)
+  const angS = ang;
+  const roofCenterS = new THREE.Vector3(0, wallH + roofRise/2 + .2, (W/4 + over/2));
+  const roofNormalS = new THREE.Vector3(0, Math.cos(angS), Math.sin(angS)).normalize();
+  const roofDownS   = new THREE.Vector3(0, -Math.sin(angS), Math.cos(angS)).normalize(); // 棟→軒
+
+  // PV / OM集熱 / PVT
+  const kw = OPT.pv.opts[P.pv].kw;
+  const isOM = !!OPT.hvac.opts[P.hvac].om;
+  const isX = P.hvac===6;
+  const omBand = isOM && !isX;
+  const usable = slopeLen/2 - 0.45;              // 屋根面の中心から使える長さ
+  const addColl = (kC)=>{                        // OMソーラーの集熱面(棟際)
+    const coll = new THREE.Mesh(new THREE.BoxGeometry(Math.min(D*0.7,5.2),.07,1.25*kC), matCollector());
+    coll.position.copy(roofCenterS)
+      .add(roofNormalS.clone().multiplyScalar(.12))
+      .add(roofDownS.clone().multiplyScalar(-1.55*kC));
+    coll.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), roofNormalS);
+    setPart(coll,"hvac");
+    g.add(coll);
+    V3.anchors.hvacRoof = coll.position.clone();
+  };
+  const pvKw = (isX && kw===0) ? 6 : kw;         // OMXはPVTを必ず描く
+  if(pvKw>0){
+    const rows = pvKw>=6?2:1, per = Math.ceil((pvKw/2)/rows);
+    const shift = omBand ? 0.9 : 0;
+    // 屋根からはみ出さないよう寸法を一括スケーリング
+    const downMax = -0.4 + (rows-1)*1.85 + shift + 0.85;
+    const upMax = omBand ? 2.175 : (1.25 - shift);
+    const kS = Math.min(1,
+      usable/Math.max(downMax,.1),
+      usable/Math.max(upMax,.1),
+      (W/2+over-0.3)/(per*0.59));
+    for(let r0=0;r0<rows;r0++){
+      for(let i=0;i<per;i++){
+        const pv = new THREE.Mesh(new THREE.BoxGeometry(1.05*kS,.06,1.7*kS), matPV());
+        const off = (i-(per-1)/2)*1.18*kS;
+        const down = (-0.4 + r0*1.85 + shift)*kS;
+        pv.position.copy(roofCenterS)
+          .add(roofNormalS.clone().multiplyScalar(.12))
+          .add(roofDownS.clone().multiplyScalar(down))
+          .add(new THREE.Vector3(off,0,0));
+        pv.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), roofNormalS);
+        setPart(pv, isX?"hvac":"pv");
+        g.add(pv);
+      }
+    }
+    if(omBand) addColl(kS);
+  } else if(omBand){
+    addColl(Math.min(1, usable/2.175));
+  }
+
+  // 窓(南面)
+  const lvWin = OPT.window.opts[P.window].lv;
+  const frameCols = [0x8f8f8f, 0x8f8f8f, 0x4a4a48, 0xf0ede4];
+  const frameMat = new THREE.MeshStandardMaterial({color:frameCols[lvWin],roughness:.5,metalness:lvWin<2?.6:.15});
+  const glassMat = matGlass();
+  const winGlow = TODS[state.tod].win;
+  if(winGlow>0){ glassMat.emissive = new THREE.Color(0xffd9a0); glassMat.emissiveIntensity = winGlow; }
+  const frameT = [0.05,0.06,0.09,0.13][lvWin];
+  const addWindow=(x,y,w,h)=>{
+    const grp = new THREE.Group();
+    const fr = new THREE.Mesh(new THREE.BoxGeometry(w,h,.1), frameMat);
+    const gl = new THREE.Mesh(new THREE.BoxGeometry(w-frameT*2,h-frameT*2,.06), glassMat);
+    gl.position.z=.03;
+    [fr,gl].forEach(m=>{ m.castShadow=false; });
+    grp.add(fr); grp.add(gl);
+    grp.position.set(x,y,D/2+.05);
+    setPart(fr,"window"); setPart(gl,"window");
+    g.add(grp);
+    return grp;
+  };
+  const y1 = baseH + 1.1;
+  addWindow(-W/4-.2, y1+.3, Math.min(2.6,W*.34), 2.0);          // 掃き出し窓
+  if(s.stories===2){
+    addWindow(-W/4, baseH+hs+1.4, 1.5, 1.15);
+    addWindow(+W/4, baseH+hs+1.4, 1.5, 1.15);
+  } else {
+    addWindow(+W/8, y1+.55, 1.5, 1.15);
+  }
+  // 東面の小窓
+  const sideWin = new THREE.Mesh(new THREE.BoxGeometry(.1,1.0,1.2), frameMat);
+  sideWin.position.set(W/2+.05, baseH+1.7, -D/6);
+  setPart(sideWin,"window"); g.add(sideWin);
+
+  // 玄関ドア+ポーチ+照明
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.0,2.15,.09), matWood());
+  door.position.set(W/4+.3, baseH+2.15/2, D/2+.05);
+  setPart(door,"wall");
+  g.add(door);
+  const porch = new THREE.Mesh(new THREE.BoxGeometry(1.7,.12,1.3), matPave());
+  porch.position.set(W/4+.3, .06, D/2+.6);
+  porch.receiveShadow=true; g.add(porch);
+  const led = state.parts.light===1;
+  const lampMat = new THREE.MeshStandardMaterial({color:0x2a2a28,roughness:.5,metalness:.6,
+    emissive:led?0xffe9b0:0xffd070,
+    emissiveIntensity:(led?.55:.35)*(state.tod===2?2.4:state.tod===0?1.2:.5)});
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.09,12,10), lampMat);
+  lamp.position.set(W/4+.95, baseH+2.3, D/2+.06);
+  setPart(lamp,"light");
+  g.add(lamp);
+  const lampArm = new THREE.Mesh(new THREE.BoxGeometry(.05,.32,.05), new THREE.MeshStandardMaterial({color:0x2a2a28}));
+  lampArm.position.set(W/4+.95, baseH+2.45, D/2+.03); g.add(lampArm);
+
+  // 換気(東面上部のフードまたは熱交換ユニットの外部フード)
+  const ventHx = OPT.hvac.opts[P.hvac].forceHx || P.vent===1;
+  const hood = new THREE.Mesh(
+    ventHx ? new THREE.BoxGeometry(.5,.5,.28) : new THREE.CylinderGeometry(.16,.2,.24,10),
+    matUnit());
+  if(!ventHx) hood.rotation.z=Math.PI/2;
+  hood.position.set(W/2+.14, wallH-0.7, D/6);
+  setPart(hood,"vent");
+  g.add(hood);
+
+  // 空調の屋外ユニット(東面)
+  const hvKind = P.hvac;
+  if(hvKind!==2){ // 石油ファンヒーター以外は室外機
+    const big = (hvKind===4||hvKind===6);
+    const ou = new THREE.Mesh(new THREE.BoxGeometry(big?1.15:.86, big?1.25:.65, .34), matUnit());
+    ou.position.set(W/2+.22, (big?1.25:.65)/2+.02, D/2-1.1);
+    setPart(ou,"hvac");
+    g.add(ou);
+    V3.anchors.hvacUnit = ou.position.clone();
+  } else {
+    // 灯油タンク
+    const tank = new THREE.Mesh(new THREE.BoxGeometry(.7,1.1,.45), matUnit());
+    tank.position.set(W/2+.22,.57,D/2-1.1);
+    setPart(tank,"hvac");
+    g.add(tank);
+    V3.anchors.hvacUnit = tank.position.clone();
+  }
+
+  // 給湯(西面):ガス壁掛け or エコキュートタンク or 太陽熱
+  const dh = P.dhw;
+  if(dh===2){
+    const hp = new THREE.Mesh(new THREE.BoxGeometry(.8,.68,.32), matUnit());
+    hp.position.set(-W/2-.2,.36,D/2-1.0); setPart(hp,"dhw"); g.add(hp);
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1.9,14), matUnit());
+    tank.position.set(-W/2-.42,.97,D/2-2.1); setPart(tank,"dhw"); g.add(tank);
+    V3.anchors.dhwUnit = tank.position.clone();
+  } else {
+    const gw = new THREE.Mesh(new THREE.BoxGeometry(.5,.85,.26), matUnit());
+    gw.position.set(-W/2-.15, 1.3, D/2-1.0); setPart(gw,"dhw"); g.add(gw);
+    V3.anchors.dhwUnit = gw.position.clone();
+    if(dh===3){ // 太陽熱集熱器(南屋根面の端。PV/OM集熱と重ならない位置)
+      const scW = Math.min(2.0, W*0.32);
+      const sc = new THREE.Mesh(new THREE.BoxGeometry(scW,.08,1.3), matCollector());
+      sc.position.copy(roofCenterS)
+        .add(roofNormalS.clone().multiplyScalar(.12))
+        .add(roofDownS.clone().multiplyScalar(0.5))
+        .add(new THREE.Vector3(-(W/2+over-scW/2-0.35),0,0));
+      sc.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), roofNormalS);
+      setPart(sc,"dhw"); g.add(sc);
+    }
+  }
+
+  /* --- 室内(スケルトン壁ごしに見える床・間仕切り・家具) --- */
+  const woodM = matFloorWood();
+  const innerWallM = new THREE.MeshStandardMaterial({color:0xf1eee6,roughness:.95});
+  const fabricM = new THREE.MeshStandardMaterial({color:0x6f7f8c,roughness:.9});
+  const darkM = new THREE.MeshStandardMaterial({color:0x35322c,roughness:.6});
+  const whiteM = new THREE.MeshStandardMaterial({color:0xf4f2ec,roughness:.7});
+  const addBox=(w,h,d,x,y,z,m)=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); b.position.set(x,y,z); b.castShadow=b.receiveShadow=true; g.add(b); return b; };
+  addBox(W-.25,.09,D-.25, 0, baseH+.045, 0, woodM);                       // 1階床
+  const two3 = s.stories===2;
+  if(two3) addBox(W-.25,.12,D-.25, 0, baseH+hs+.06, 0, woodM);            // 2階床
+  addBox(W-.35,hs-.55,.08, 0, baseH+(hs-.55)/2+.1, -D/6, innerWallM);     // 1階間仕切り
+  addBox(1.9,.85,.6, -W/2+1.2, baseH+.52, -D/2+.55, whiteM);              // キッチン
+  addBox(.6,1.7,.6,  -W/2+2.5, baseH+.94, -D/2+.55, whiteM);              // 冷蔵庫
+  addBox(1.3,.06,.8, -W/5, baseH+.72, -D/8+.3, matWood());                // 食卓
+  addBox(.42,.44,.42, -W/5-.85, baseH+.31, -D/8+.3, fabricM);
+  addBox(.42,.44,.42, -W/5+.85, baseH+.31, -D/8+.3, fabricM);
+  addBox(1.9,.42,.8, -W/4, baseH+.30, D/4, fabricM);                      // ソファ
+  addBox(1.9,.5,.18, -W/4, baseH+.66, D/4+.42, fabricM);
+  addBox(1.4,.35,.3, -W/4, baseH+.28, D/2-.6, matWood());                 // TVボード
+  addBox(1.1,.62,.06, -W/4, baseH+.92, D/2-.55, darkM);                   // TV
+  addBox(1.4,.55,.75, W/4, baseH+.4, -D/2+.6, whiteM);                    // 浴槽
+  const bedY = two3 ? baseH+hs+.12 : baseH+.09;
+  addBox(1.15,.32,2.0, -W/4, bedY+.2, -D/8, whiteM);                      // ベッド
+  addBox(1.05,.12,.95, -W/4, bedY+.42, -D/8-.42, fabricM);                // 布団
+  if(two3){
+    addBox(.95,.28,1.7, W/4, bedY+.18, -D/8, whiteM);                     // 子どもベッド
+    addBox(.95,.05,.55, W/4, bedY+.72, D/4, matWood());                   // 机
+    addBox(.4,.4,.4,   W/4, bedY+.28, D/4+.5, fabricM);
+  }
+
+  /* --- 住まい手(時間帯に合わせた過ごし方) --- */
+  const person=(h,col)=>{
+    const p=new THREE.Group();
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(h*.085,h*.115,h*.6,10),
+      new THREE.MeshStandardMaterial({color:col,roughness:.85}));
+    body.position.y=h*.36; body.castShadow=true;
+    const head=new THREE.Mesh(new THREE.SphereGeometry(h*.09,12,10),
+      new THREE.MeshStandardMaterial({color:0xe6c39c,roughness:.7}));
+    head.position.y=h*.74; head.castShadow=true;
+    p.add(body); p.add(head);
+    return p;
+  };
+  const f1=baseH+.09, f2=two3? baseH+hs+.12 : baseH+.09;
+  const SPOTS=[
+    [ {x:-W/2+1.2,z:-D/2+1.1,f:f1,pose:"stand"},  {x:-W/5-.85,z:-D/8+.3,f:f1,pose:"sit"},
+      {x:-W/5+.85,z:-D/8+.3,f:f1,pose:"sit"},     {x:W/4,z:-D/2+1.35,f:f1,pose:"stand"},
+      {x:W/4,z:D/4,f:f2,pose:"stand"},            {x:2.4,z:D/2+1.6,f:.02,pose:"stand"} ],
+    [ {x:-W/4,z:D/4-.05,f:f1,pose:"sit"},         {x:-W/5,z:-D/8-.6,f:f1,pose:"stand"},
+      {x:W/4,z:D/4,f:f2,pose:"sit"},              {x:-3.6,z:D/2+3.2,f:.02,pose:"stand"},
+      {x:3.4,z:D/2+2.5,f:.02,pose:"stand"},       {x:-W/5+.85,z:-D/8+.3,f:f1,pose:"sit"} ],
+    [ {x:-W/4-.45,z:D/4-.05,f:f1,pose:"sit"},     {x:-W/4+.5,z:D/4-.05,f:f1,pose:"sit"},
+      {x:-W/4,z:-D/8,f:f2,pose:"lie"},            {x:W/4,z:-D/8,f:f2,pose:two3?"lie":"stand"},
+      {x:W/4,z:-D/2+1.35,f:f1,pose:"stand"},      {x:-W/5,z:-D/8+.3,f:f1,pose:"sit"} ],
+  ];
+  const pCols=[0x8a4a3a,0x3f5f7f,0xb08a3e,0x5d7a4a,0x7a5a86,0x9a6a4a];
+  const spots=SPOTS[state.tod];
+  for(let i=0;i<s.family && i<spots.length;i++){
+    const sp=spots[i];
+    const ph=(i%3===2)?1.1:1.6;
+    const p=person(ph, pCols[i%pCols.length]);
+    p.position.set(sp.x, sp.f, sp.z);
+    if(sp.pose==="sit") p.scale.y=.74;
+    if(sp.pose==="lie"){ p.rotation.z=Math.PI/2; p.position.y=sp.f+.5; }
+    g.add(p);
+  }
+
+  /* --- 室内照明(朝夕・夜に点灯) --- */
+  const lampF = TODS[state.tod].lamp;
+  if(lampF>0){
+    const l1=new THREE.PointLight(0xffd9a0, .7*lampF, 9, 2);
+    l1.position.set(-W/5, baseH+hs-.35, 0); g.add(l1);
+    if(two3){ const l2=new THREE.PointLight(0xffd9a0, .35*lampF, 7, 2);
+      l2.position.set(0, baseH+hs*2-.35, -D/8); g.add(l2); }
+  }
+
+  /* --- 接地影(フェイクAO) --- */
+  const ao = new THREE.Mesh(new THREE.PlaneGeometry(W+5, D+5),
+    new THREE.MeshBasicMaterial({map:tex("ao",(c,w,h)=>{
+      const gr=c.createRadialGradient(w/2,h/2,w*0.16,w/2,h/2,w*0.5);
+      gr.addColorStop(0,"rgba(30,25,15,.34)"); gr.addColorStop(1,"rgba(30,25,15,0)");
+      c.clearRect(0,0,w,h); c.fillStyle=gr; c.fillRect(0,0,w,h);
+    }),transparent:true,depthWrite:false}));
+  ao.rotation.x=-Math.PI/2; ao.position.y=.012; g.add(ao);
+
+  V3.scene.add(g);
+  V3.house = g;
+
+  /* --- 部材フォーカスのアンカー(部位→注視点・カメラ方向・距離) --- */
+  const A = V3.anchors;
+  const mk=(p,d,dist)=>({point:p, dir:d.normalize(), dist});
+  V3.anchors = {
+    wall:    mk(new THREE.Vector3(-W/4, wallH*.45, D/2), new THREE.Vector3(-.55,.18,1), 6.5),
+    window:  mk(new THREE.Vector3(-W/4-.2, y1+.4, D/2), new THREE.Vector3(-.1,.1,1), 4.6),
+    ceiling: mk(new THREE.Vector3(0, wallH+roofRise*.55, W/5), new THREE.Vector3(.25,.75,1), 8.5),
+    pv:      mk(roofCenterS.clone(), new THREE.Vector3(.1,.85,1), 7.2),
+    floor:   mk(new THREE.Vector3(0, baseH*.7, D/2), new THREE.Vector3(.35,.1,1), 5.2),
+    hvac:    (P.hvac===5) ? mk(A.hvacRoof||roofCenterS.clone(), new THREE.Vector3(.2,.8,1), 7.5)
+                          : mk(A.hvacUnit||new THREE.Vector3(W/2,1,0), new THREE.Vector3(1,.28,.55), 4.6),
+    dhw:     mk(A.dhwUnit||new THREE.Vector3(-W/2,1,0), new THREE.Vector3(-1,.3,.55), 4.6),
+    vent:    mk(hood.position.clone(), new THREE.Vector3(1,.35,.35), 4.2),
+    light:   mk(lamp.position.clone(), new THREE.Vector3(.3,.15,1), 3.6),
+  };
+  if(P.hvac===6) V3.anchors.hvac = mk(roofCenterS.clone(), new THREE.Vector3(.15,.8,1), 7.5); // OMX=PVT屋根へ
+
+  /* --- 選択できる部材を示すマーカー(◎)。クリックでその部材へ --- */
+  const mTex = tex("marker",(c,w,h)=>{
+    c.clearRect(0,0,w,h);
+    c.strokeStyle="rgba(255,255,255,.95)"; c.lineWidth=7;
+    c.beginPath(); c.arc(w/2,h/2,w*0.34,0,Math.PI*2); c.stroke();
+    c.strokeStyle="#c24a18"; c.lineWidth=12;
+    c.beginPath(); c.arc(w/2,h/2,w*0.27,0,Math.PI*2); c.stroke();
+    c.fillStyle="#c24a18";
+    c.beginPath(); c.arc(w/2,h/2,w*0.1,0,Math.PI*2); c.fill();
+  },128,128);
+  V3.markers = [];
+  Object.entries(V3.anchors).forEach(([k,a])=>{
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:mTex,transparent:true,depthTest:false,opacity:.95}));
+    sp.scale.set(.5,.5,1);
+    sp.position.copy(a.point).add(a.dir.clone().multiplyScalar(.5));
+    sp.userData.part = k;
+    sp.renderOrder = 10;
+    g.add(sp);
+    V3.clickables.push(sp);
+    V3.markers.push(sp);
+  });
+
+  V3.radiusHome = Math.max(W,D)*2.35 + 4;
+  V3.centerY = wallH*.48;
+}
+
+function buildEnv(){
+  const sc = V3.scene;
+  // 地面
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(38,48), matGrass());
+  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true;
+  sc.add(ground);
+  // アプローチ
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(1.6,7), matPave());
+  path.rotation.x=-Math.PI/2; path.position.set(3.2, .012, 8.2); path.receiveShadow=true;
+  sc.add(path);
+  // 木
+  const tree=(x,z,s1)=>{
+    const t=new THREE.Group();
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.14*s1,.2*s1,1.6*s1,8),
+      new THREE.MeshStandardMaterial({color:0x6a4a2e,roughness:.9}));
+    trunk.position.y=.8*s1; trunk.castShadow=true;
+    const leafMat=new THREE.MeshStandardMaterial({color:0x5d7a4a,roughness:.9});
+    const l1=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15*s1,1),leafMat); l1.position.y=2.1*s1; l1.castShadow=true;
+    const l2=new THREE.Mesh(new THREE.IcosahedronGeometry(.8*s1,1),leafMat); l2.position.set(.6*s1,2.7*s1,.2*s1); l2.castShadow=true;
+    t.add(trunk); t.add(l1); t.add(l2); t.position.set(x,0,z);
+    sc.add(t);
+  };
+  tree(-7.5, 6.5, 1.15); tree(8.6, -4.5, .9); tree(-6.8,-7.2,.8);
+  // ライト(時間帯で applyTod が調整)
+  const hemi = new THREE.HemisphereLight(0xdfeaf4, 0x8f8a72, .95); sc.add(hemi);
+  V3.hemi = hemi;
+  const sun = new THREE.DirectionalLight(0xfff1dd, 1.15);
+  V3.sun = sun;
+  sun.position.set(14, 22, 18);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.camera.left=-20; sun.shadow.camera.right=20;
+  sun.shadow.camera.top=20; sun.shadow.camera.bottom=-20;
+  sun.shadow.bias=-.0004;
+  sun.shadow.camera.updateProjectionMatrix();
+  sc.add(sun);
+  sc.fog = new THREE.Fog(0xe9efe9, 42, 90);
+}
+
+function init3D(){
+  if(V3.ready) return true;
+  if(typeof THREE === "undefined"){ $("noWebgl").style.display="flex"; return false; }
+  try{
+    V3.canvas = $("c3d");
+    V3.renderer = new THREE.WebGLRenderer({canvas:V3.canvas, antialias:true, alpha:true});
+    V3.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    V3.renderer.shadowMap.enabled = true;
+    V3.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    V3.renderer.outputEncoding = THREE.sRGBEncoding;
+    V3.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    V3.renderer.toneMappingExposure = 1;
+  }catch(e){ $("noWebgl").style.display="flex"; return false; }
+  V3.scene = new THREE.Scene();
+  V3.camera = new THREE.PerspectiveCamera(42, 1, .1, 200);
+  V3.target = new THREE.Vector3(0, 2.5, 0);
+  V3.raycaster = new THREE.Raycaster();
+  V3.pointer = new THREE.Vector2();
+  buildEnv();
+  bind3DEvents();
+  V3.ready = true;
+  return true;
+}
+
+function resize3D(){
+  if(!V3.ready) return;
+  const w = V3.canvas.clientWidth, h = V3.canvas.clientHeight;
+  V3.renderer.setSize(w,h,false);
+  V3.camera.aspect = w/h; V3.camera.updateProjectionMatrix();
+}
+
+function camPosFromOrbit(){
+  const r=V3.radius, az=V3.az, el=V3.el;
+  return new THREE.Vector3(
+    Math.sin(az)*Math.cos(el)*r,
+    Math.sin(el)*r + V3.centerY,
+    Math.cos(az)*Math.cos(el)*r
+  );
+}
+
+const easeIO = t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+const easeO  = t => 1-Math.pow(1-t,3);
+
+function enter3D(){
+  if(V3.active) return;
+  if(!init3D()) {
+    $("view3d").classList.add("on");
+    $("view3d").setAttribute("aria-hidden","false");
+    $("btnExit3d").focus();
+    return;
+  }
+  $("view3d").classList.add("on");
+  $("view3d").setAttribute("aria-hidden","false");
+  document.body.style.overflow="hidden";
+  buildHouse();
+  applyTod();
+  resize3D();
+  closePanel3d();
+  V3.active = true;
+  // イントロ:一周旋回して正面へ
+  V3.camState = "orbit";
+  V3.orbitT0 = performance.now();
+  $("hudHint").style.display="none";
+  $("btnWhole").style.display="none";
+  renderResults(); // HUD値の更新
+  $("btnExit3d").focus();
+  loop3D();
+}
+function exit3D(){
+  V3.active = false;
+  $("view3d").classList.remove("on");
+  $("view3d").setAttribute("aria-hidden","true");
+  document.body.style.overflow="";
+  $("btn3d").focus();
+}
+
+function loop3D(){
+  if(!V3.active) return;
+  requestAnimationFrame(loop3D);
+  const now = performance.now();
+
+  if(V3.camState==="orbit"){
+    const t = Math.min((now-V3.orbitT0)/V3.orbitDur, 1);
+    const e = easeIO(t);
+    V3.az = e*Math.PI*2;
+    V3.el = .30 + .13*Math.sin(Math.PI*t);
+    V3.radius = V3.radiusHome*1.35 - (V3.radiusHome*.35)*easeO(t);
+    V3.target.set(0, V3.centerY, 0);
+    if(t>=1){ V3.camState="idle"; $("hudHint").style.display="flex"; }
+  }
+  else if(V3.camState==="anim"){
+    const t = Math.min((now-V3.animT0)/V3.animDur, 1);
+    const e = easeIO(t);
+    V3.camera.position.lerpVectors(V3.animFrom.pos, V3.animTo.pos, e);
+    V3.target.lerpVectors(V3.animFrom.tgt, V3.animTo.tgt, e);
+    V3.camera.lookAt(V3.target);
+    V3.renderer.render(V3.scene, V3.camera);
+    if(t>=1){ V3.camState = V3.afterAnim || "idle"; }
+    return;
+  }
+
+  if(V3.camState==="orbit" || V3.camState==="idle"){
+    V3.camera.position.copy(camPosFromOrbit());
+    V3.camera.lookAt(V3.target);
+  }
+  // マーカーの鼓動(ホバー中は大きく)
+  if(V3.markers){
+    const pt = now/1000;
+    V3.markers.forEach((m,i)=>{
+      const base = (m.userData.part===V3.hover) ? .72 : .5;
+      const k = base + .05*Math.sin(pt*2.6 + i*1.3);
+      m.scale.set(k,k,1);
+    });
+  }
+  V3.renderer.render(V3.scene, V3.camera);
+}
+
+function tweenTo(pos, tgt, after){
+  V3.animFrom = {pos:V3.camera.position.clone(), tgt:V3.target.clone()};
+  V3.animTo = {pos, tgt};
+  V3.animT0 = performance.now();
+  V3.afterAnim = after;
+  V3.camState = "anim";
+}
+
+function goHomeView(){
+  V3.az=0; V3.el=.3; V3.radius=V3.radiusHome;
+  tweenTo(camPosFromOrbit(), new THREE.Vector3(0,V3.centerY,0), "idle");
+  V3.focusPart=null;
+  closePanel3d();
+  if(V3.markers) V3.markers.forEach(m=>m.visible=true);
+  $("btnWhole").style.display="none";
+  $("hudHint").style.display="flex";
+}
+
+function focus3D(part){
+  const a = V3.anchors[part];
+  if(!a) return;
+  const pos = a.point.clone().add(a.dir.clone().multiplyScalar(a.dist));
+  pos.y = Math.max(pos.y, .8);
+  tweenTo(pos, a.point.clone(), "focus");
+  V3.focusPart = part;
+  if(V3.markers) V3.markers.forEach(m=>m.visible=false);
+  renderPanel3d(part);
+  $("p3d").classList.add("on");
+  $("btnWhole").style.display="";
+  $("hudHint").style.display="none";
+}
+
+function closePanel3d(){ $("p3d").classList.remove("on"); }
+
+function renderPanel3d(part){
+  const def = OPT[part];
+  const i = state.parts[part];
+  const o = def.opts[i];
+  const cur = calc(state.parts);
+  const chips = def.opts.map((op,j)=>{
+    const t = calc({...state.parts,[part]:j});
+    const d = t.total - cur.total;
+    let od = "—";
+    if(j!==i){
+      od = d<-500 ? `▼${yenAbs(d)}円 おトク` : d>500 ? `▲${yenAbs(d)}円` : "±0円";
+    } else od = "いま";
+    return `<button class="opt-chip${j===i?" sel":""}" data-part="${part}" data-i="${j}" aria-pressed="${j===i}">
+      <span>${op.name}<small style="color:var(--mid)"> ${op.spec}</small></span>
+      <span class="od${j!==i&&d<-500?" save":""}">${od}</span></button>`;
+  }).join("");
+  $("p3dBody").innerHTML = `
+    <span class="p-eyebrow">${def.label}</span>
+    <h3>${o.name}</h3>
+    <p class="p-current">いまの選択:<b>${o.name}</b><small>(${o.spec})</small></p>
+    <p class="p-desc">${o.desc}</p>
+    <span class="p-sec">メリット</span>
+    <ul class="p-list merit">${(o.merits||[]).map(m=>`<li>${m}</li>`).join("")}</ul>
+    <span class="p-sec">注意点</span>
+    <ul class="p-list care">${(o.cares||[]).map(m=>`<li>${m}</li>`).join("")}</ul>
+    <div class="p-opts">
+      <span class="p-sec">この部分をえらび直す(金額=年間光熱費の変化)</span>
+      <div class="opts-row">${chips}</div>
+    </div>
+    <div class="p-nav">
+      <button data-pnav="-1">◀ 前の部材</button>
+      <span class="p-pos">${PART_KEYS.indexOf(part)+1} / ${PART_KEYS.length}</span>
+      <button data-pnav="1">次の部材 ▶</button>
+    </div>`;
+}
+
+function bind3DEvents(){
+  const cv = V3.canvas;
+  let downXY=null, moved=false;
+  cv.addEventListener("pointerdown", e=>{
+    if(V3.camState==="orbit"){ // 旋回中クリックでスキップ
+      V3.camState="idle"; V3.az=0; V3.el=.3; V3.radius=V3.radiusHome;
+      $("hudHint").style.display="flex";
+      return;
+    }
+    downXY=[e.clientX,e.clientY]; moved=false;
+    V3.drag={x:e.clientX,y:e.clientY,az:V3.az,el:V3.el};
+    if(V3.camState==="idle") cv.classList.add("dragging");
+    cv.setPointerCapture(e.pointerId);
+  });
+  let hoverAt=0;
+  cv.addEventListener("pointermove", e=>{
+    if(V3.drag){
+      const dx=e.clientX-V3.drag.x, dy=e.clientY-V3.drag.y;
+      if(Math.abs(dx)+Math.abs(dy)>6) moved=true; // どの状態でも「動いた」は記録し誤クリックを防ぐ
+      if(V3.camState==="idle"){
+        V3.az = V3.drag.az - dx*.006;
+        V3.el = Math.min(Math.max(V3.drag.el + dy*.004, .06), 1.2);
+      }
+      return;
+    }
+    // ホバー:部材の上ではカーソルとマーカーで知らせる
+    if(V3.camState!=="idle" && V3.camState!=="focus") return;
+    const now=performance.now();
+    if(now-hoverAt<90) return;
+    hoverAt=now;
+    const rect=cv.getBoundingClientRect();
+    V3.pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+    V3.pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+    V3.raycaster.setFromCamera(V3.pointer, V3.camera);
+    const hits=V3.raycaster.intersectObjects(V3.clickables, false);
+    V3.hover = hits.length ? hits[0].object.userData.part : null;
+    cv.style.cursor = V3.hover ? "pointer" : "";
+  });
+  cv.addEventListener("pointerup", e=>{
+    cv.classList.remove("dragging");
+    V3.drag=null;
+    if(downXY && !moved && (V3.camState==="idle"||V3.camState==="focus")){
+      // クリック → レイキャスト
+      const rect=cv.getBoundingClientRect();
+      V3.pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+      V3.pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+      V3.raycaster.setFromCamera(V3.pointer, V3.camera);
+      const hits=V3.raycaster.intersectObjects(V3.clickables, false);
+      if(hits.length){
+        const part=hits[0].object.userData.part;
+        if(part) focus3D(part);
+      }
+    }
+    downXY=null;
+  });
+  cv.addEventListener("wheel", e=>{
+    if(V3.camState!=="idle") return;
+    e.preventDefault();
+    V3.radius = Math.min(Math.max(V3.radius + e.deltaY*.02, 6), V3.radiusHome*1.8);
+  }, {passive:false});
+  addEventListener("resize", resize3D);
+}
+
+/* ================================================================
+   初期化
+   ================================================================ */
 function init(){
-  // 都道府県
   const sel=$("pref");
   sel.innerHTML = Object.keys(PREFS).map(p=>`<option${p===state.pref?" selected":""}>${p}</option>`).join("");
   sel.addEventListener("change",()=>{ state.pref=sel.value; renderAll(); });
+  $("regionSel").addEventListener("change",e=>{ state.regionSel=+e.target.value; renderAll(); });
 
-  // 広さ
   $("area").addEventListener("input",e=>{ state.area=+e.target.value; renderAll(); });
 
-  // 階数
   document.querySelectorAll("#stories button").forEach(b=>{
     b.addEventListener("click",()=>{ state.stories=+b.dataset.v; renderAll(); });
   });
+  document.querySelectorAll("#ceilH button").forEach(b=>{
+    b.addEventListener("click",()=>{ state.ceilH=+b.dataset.v; renderAll(); });
+  });
+  document.querySelectorAll("#structure button").forEach(b=>{
+    b.addEventListener("click",()=>{ state.structure=+b.dataset.v; renderAll(); });
+  });
+  document.querySelectorAll("#sched button").forEach(b=>{
+    b.addEventListener("click",()=>{ state.sched=+b.dataset.v; renderAll(); });
+  });
 
-  // 家族(人型アイコン 1〜6)
   const fam=$("family");
   fam.innerHTML = Array.from({length:6},(_,i)=>{
     const h = i%3===2 ? 20 : 26;
@@ -1170,17 +2395,16 @@ function init(){
     b.addEventListener("click",()=>{ state.family=+b.dataset.n; renderAll(); });
   });
 
-  // 築年代
   $("era").innerHTML = ERAS.map((e,i)=>`<button data-i="${i}">${e.label}</button>`).join("");
   document.querySelectorAll("#era button").forEach(b=>{
     b.addEventListener("click",()=>{
       state.era=+b.dataset.i;
       state.parts={...ERAS[state.era].parts};
+      state.adv.ceiling=state.adv.wall=state.adv.floor=null; // 詳細設定もリセット
       renderAll();
     });
   });
 
-  // 家のゾーン(イベント委任。再描画後にフォーカスを復元)
   $("house").addEventListener("click",e=>{
     const z=e.target.closest(".zone"); if(!z) return;
     selectZone(z.dataset.zone);
@@ -1192,37 +2416,120 @@ function init(){
     selectZone(z.dataset.zone,"zone");
   });
 
-  // 部位チップ
   $("partChips").addEventListener("click",e=>{
     const b=e.target.closest("[data-zone]"); if(!b) return;
     selectZone(b.dataset.zone,"chip");
   });
 
-  // カード選択(イベント委任。再描画後にフォーカスを復元)
   $("sheet").addEventListener("click",e=>{
-    const c=e.target.closest(".card"); if(!c) return;
-    const part=c.dataset.part, idx=c.dataset.i;
-    state.parts[part]=+idx;
+    const c=e.target.closest(".card");
+    if(c){
+      const part=c.dataset.part, idx=c.dataset.i;
+      if(part==="ceiling"||part==="wall"||part==="floor") state.adv[part]=null; // カード選択は標準仕様に戻す
+      state.parts[part]=+idx;
+      renderAll();
+      const back=$("sheet").querySelector(`.card[data-part="${part}"][data-i="${idx}"]`);
+      if(back) back.focus();
+      return;
+    }
+    // くわしく設定
+    const key = state.selected;
+    const t = e.target.closest("[data-advtoggle],[data-advmat],[data-advreset],[data-advshade],[data-advdhw],[data-advlight],[data-advpvdir],[data-advbatt]");
+    if(!t) return;
+    const d = t.dataset;
+    if(d.advtoggle!==undefined){
+      if(state.adv[key]) state.adv[key]=null;
+      else{
+        // いまのカードのU値に相当する厚み(高性能GW換算)で初期化
+        const u = OPT[key].opts[state.parts[key]].u;
+        const thk = Math.max(0, Math.min(300, Math.round((INSUL_MATS[0].lam*(1/u - 0.25))*1000/5)*5));
+        state.adv[key] = {mat:0, thk};
+      }
+    }
+    else if(d.advmat!==undefined) state.adv[key].mat = +d.advmat;
+    else if(d.advreset!==undefined) state.adv[key]=null;
+    else if(d.advshade!==undefined) state.adv.shade = +d.advshade;
+    else if(d.advdhw!==undefined) state.adv.dhwSave = +d.advdhw;
+    else if(d.advlight!==undefined) state.adv.lightSens = +d.advlight;
+    else if(d.advpvdir!==undefined) state.adv.pvDir = +d.advpvdir;
+    else if(d.advbatt!==undefined) state.adv.battery = +d.advbatt;
     renderAll();
-    const back=$("sheet").querySelector(`.card[data-part="${part}"][data-i="${idx}"]`);
-    if(back) back.focus();
+  });
+  // 厚みスライダー(ドラッグ中はシートを作り直さず数値と結果のみ更新)
+  $("sheet").addEventListener("input",e=>{
+    const sl=e.target.closest(".adv-thk"); if(!sl) return;
+    const key=state.selected;
+    if(!state.adv[key]) return;
+    state.adv[key].thk = +sl.value;
+    const u = uFromIns(state.adv[key].mat, state.adv[key].thk);
+    const row = sl.closest(".adv-row");
+    row.querySelector(".adv-thk-val").textContent = sl.value;
+    row.querySelector(".adv-u-val").textContent = u.toFixed(2);
+    renderResults(); renderGoals();
   });
 
-  // めざす姿
   $("goals").addEventListener("click",e=>{
     const b=e.target.closest("[data-goal]"); if(!b) return;
     const gi=b.dataset.goal;
     const gl=GOALS[+gi];
     if(gl.reset) state.parts={...ERAS[state.era].parts};
-    else state.parts={...state.parts,...gl.parts};
+    else state.parts={...state.parts,...goalParts(gl)};
+    state.adv.ceiling=state.adv.wall=state.adv.floor=null; // 詳細設定もリセット
     renderAll();
     const back=$("goals").querySelector(`[data-goal="${gi}"]`);
     if(back) back.focus();
   });
 
+  // 3D
+  $("btn3d").addEventListener("click", enter3D);
+  $("btn3dM").addEventListener("click", enter3D);
+  $("btnExit3d").addEventListener("click", exit3D);
+  $("noWebglExit").addEventListener("click", exit3D);
+  $("btnWhole").addEventListener("click", goHomeView);
+  // ×はカメラも全体ビューへ戻す(focus状態のまま操作不能になるのを防ぐ)
+  $("p3dClose").addEventListener("click", goHomeView);
+  // Esc: パネル表示中は全体ビューへ、それ以外は設定に戻る
+  document.addEventListener("keydown", e=>{
+    if(e.key!=="Escape") return;
+    if(!$("view3d").classList.contains("on")) return;
+    if($("p3d").classList.contains("on")) goHomeView();
+    else exit3D();
+  });
+  // 時間帯(朝・昼・夜)
+  document.querySelectorAll("#todSeg button").forEach(b=>{
+    b.addEventListener("click",()=>{
+      state.tod=+b.dataset.tod;
+      applyTod();
+      if(V3.ready && V3.active){
+        buildHouse();                       // 住人の過ごし方・窓明かりを作り直す
+        if(V3.focusPart) focus3D(V3.focusPart); // フォーカス維持(マーカーも非表示のまま)
+      }
+    });
+  });
+
+  $("p3d").addEventListener("click", e=>{
+    const nv=e.target.closest("[data-pnav]");
+    if(nv){
+      const n=PART_KEYS.length;
+      const i=(PART_KEYS.indexOf(V3.focusPart)+ +nv.dataset.pnav + n) % n;
+      focus3D(PART_KEYS[i]);
+      return;
+    }
+    const c=e.target.closest(".opt-chip"); if(!c) return;
+    const part=c.dataset.part, idx=+c.dataset.i;
+    state.parts[part]=idx;
+    renderAll();          // 2D側・HUDを更新
+    buildHouse();         // 3Dの家を作り直し
+    renderPanel3d(part);  // パネルを更新
+    if(V3.focusPart===part) focus3D(part); // アンカー再計算でフォーカス維持
+  });
+
   renderAll();
 }
 init();
+
+/* デバッグ用フック */
+window.__app = { state, calc, enter3D, exit3D, focus3D, goHomeView, V3, renderAll };
 </script>
 </body>
 </html>
