@@ -530,6 +530,10 @@ footer p{font-size:.8rem;color:var(--mid);max-width:56em;line-height:1.75;}
     正式な省エネ性能の評価・断熱等級の認定には、専門家による詳細な診断(住宅性能診断など)が必要です。
     省エネ地域区分は都道府県庁所在地の代表値です(同じ県内でも市町村により異なります)。
     燃料単価:電気31円/kWh・都市ガス15円/kWh・灯油11.5円/kWh・売電15円/kWh(2026年時点の目安)。</p>
+    <p>計算の根拠:外皮はUA値・ηAC値(断熱等級の判定は国土交通省告示の基準値)、暖冷房はデグリーデー法、
+    一次エネルギーは電気2.711kWh/kWh(9,760kJ/kWh)換算。暖冷房の気象係数・運転係数は国土交通省
+    「住宅の基準一次エネルギー消費量の算定方法」の基準値を、給湯・家電の使用量は資源エネルギー庁
+    「総合エネルギー統計」の世帯当たり用途別消費量を、それぞれ再現するよう較正しています。</p>
   </div>
 </footer>
 
@@ -573,26 +577,39 @@ footer p{font-size:.8rem;color:var(--mid);max-width:56em;line-height:1.75;}
 <script>
 "use strict";
 /* ================================================================
-   計算モデル(簡易・概算)
-   - 外皮:総二階の直方体モデル。UA = Σ(U×A×温度差係数)×熱橋補正 ÷ 外皮面積
-   - 暖冷房:デグリーデー法 × 生活・運転スケジュール補正(全館空調は係数増)
-   - OMソーラー/OMX:地域別の太陽熱依存率で暖房負荷を低減、給湯にお湯採りクレジット
-   - 一次エネルギー:電気2.711kWh_p/kWh(9,760kJ/kWh)、燃料1.0。BEI相当=基準的な仕様との比
+   計算モデル(簡易・概算)。単位はコメントに明記し、次の一貫した体系で計算する。
+
+   [外皮]  UA = Σ(U×A×温度差係数×熱橋補正) ÷ 外皮面積   ※熱橋補正は不透明部のみ
+           外皮面積 Aenv = 天井 + 床 + 外壁(窓を含む)。分子の面積合計も Aenv に一致。
+   [換気]  Qv[W/K] = 0.35[Wh/(m3K)] × 0.5[回/h] × 気積[m3] × 熱交換係数
+   [暖冷房] デグリーデー法: 負荷[kWh] = (Q+Qv)[W/K] × 度日[K・日] × 24[h/日] ÷ 1000
+           × 運転係数(部分間歇0.45〜全館連続0.62) 。冷房は窓からの日射取得を加算。
+   [給湯]  熱量[kWh] = 使用湯量[L] × 温度差[K] × 1.163[Wh/(L・K)] ÷ 1000 × 配管ロス
+   [一次エネ] 電気2.711kWh_p/kWh(9,760kJ/kWh)、燃料1.0。GJ = kWh × 3.6 ÷ 1000
+           設計一次エネ=暖冷房・換気・給湯・照明(家電/調理は「その他」で対象外)
+           BEI相当 = 設計一次エネ ÷ 省エネ基準相当の家(REF_PARTS)の一次エネ
+   [OM製品] 地域別の太陽熱依存率omfsで暖房負荷を低減し、搬送ファン電力を加算。
+           給湯はお湯採り/排熱回収分を控除。
    ================================================================ */
 
 /* ---- 地域区分ごとの気象・条件(1〜8地域) ----
-   hdd/cdd: 暖房・冷房度日 tcold: 給水温度 pv: kWあたり年間発電量
-   csol: 冷房日射負荷係数 omfs: OM集熱が暖房負荷をまかなう割合(概算) */
+   hdd : 暖房度日(18-18)。代表都市の気象値。
+   cdd : 冷房度日(24-24)相当の実効値。西日本ほど大きい潜熱(除湿)負荷を織り込む。
+   csol: 窓からの日射による年間冷房負荷 [kWh/㎡(床面積)] (窓の日射熱取得率0.7基準)
+   tcold: 年間平均給水温度[℃] / pv: kWあたり年間発電量[kWh]
+   omfs: OM集熱が暖房負荷をまかなう割合(概算)
+   ※ hdd/cdd/csol と運転係数fH/fCは、国土交通省「住宅の基準一次エネルギー消費量の
+     算定方法」の暖冷房基準値(120㎡・4人・居室間欠・ルームエアコン)を再現するよう較正。 */
 const REGIONS = [
   null,
-  {name:"1地域", hdd:4700, cdd:  40, tcold: 7, pv:1000, csol: 2, omfs:.20},
-  {name:"2地域", hdd:4300, cdd:  70, tcold: 8, pv:1030, csol: 3, omfs:.22},
-  {name:"3地域", hdd:3700, cdd: 150, tcold:10, pv:1080, csol: 4, omfs:.28},
-  {name:"4地域", hdd:3100, cdd: 250, tcold:12, pv:1120, csol: 5, omfs:.32},
-  {name:"5地域", hdd:2500, cdd: 400, tcold:14, pv:1140, csol: 7, omfs:.35},
-  {name:"6地域", hdd:1900, cdd: 550, tcold:15, pv:1160, csol: 8, omfs:.40},
-  {name:"7地域", hdd:1300, cdd: 750, tcold:17, pv:1200, csol:10, omfs:.42},
-  {name:"8地域", hdd: 150, cdd:1500, tcold:22, pv:1300, csol:16, omfs:0},
+  {name:"1地域", hdd:4850, cdd:  15, tcold: 7, pv:1000, csol: 5, omfs:.20},
+  {name:"2地域", hdd:4100, cdd:  30, tcold: 8, pv:1030, csol: 6, omfs:.22},
+  {name:"3地域", hdd:3400, cdd:  70, tcold:10, pv:1080, csol: 8, omfs:.28},
+  {name:"4地域", hdd:3000, cdd: 120, tcold:12, pv:1120, csol:10, omfs:.32},
+  {name:"5地域", hdd:2350, cdd: 170, tcold:14, pv:1140, csol:11, omfs:.35},
+  {name:"6地域", hdd:1800, cdd: 340, tcold:15, pv:1160, csol:15, omfs:.40},
+  {name:"7地域", hdd:1150, cdd: 440, tcold:17, pv:1200, csol:17, omfs:.42},
+  {name:"8地域", hdd: 100, cdd:1000, tcold:22, pv:1300, csol:24, omfs:0},
 ];
 
 /* ---- 都道府県 → 地域区分(現行告示・県庁所在地の代表値。市町村で異なる) ---- */
@@ -710,31 +727,31 @@ const OPT = {
       cares:["フィルター清掃などの手入れが必要","設備費がかかる"]},
   ]},
   hvac: { label:"暖房・冷房", short:"暖冷房", opts:[
-    {name:"エアコン(壁掛け)", spec:"部屋ごとに冷暖房", copH:3.2, copC:4.0, fuelH:"elec", fH:.45, fC:.6, lv:1,
+    {name:"エアコン(壁掛け)", spec:"部屋ごとに冷暖房", copH:3.2, copC:4.0, fuelH:"elec", fH:.33, fC:.58, lv:1,
       desc:"リビングなど主要な部屋を個別に冷暖房する、いちばん一般的なスタイルです。",
       merits:["導入コストが安い","使う部屋だけ運転でき無駄がない"],
       cares:["部屋間の温度差が大きい(ヒートショック注意)","廊下・脱衣所は寒いまま"]},
-    {name:"高効率エアコン", spec:"最新の省エネ型", copH:4.5, copC:5.5, fuelH:"elec", fH:.45, fC:.6, lv:3,
+    {name:"高効率エアコン", spec:"最新の省エネ型", copH:4.5, copC:5.5, fuelH:"elec", fH:.33, fC:.58, lv:3,
       desc:"最新の高効率機種。同じ暖かさ・涼しさを2〜3割少ない電気で実現します。",
       merits:["買い替えるだけで電気代が下がる","10年前の機種から大幅進化"],
       cares:["本体価格は高め","部屋間の温度差は解消しない"]},
-    {name:"石油ファンヒーター", spec:"冷房はエアコン", effH:0.88, copC:4.0, fuelH:"kerosene", fH:.45, fC:.6, lv:0,
+    {name:"石油ファンヒーター", spec:"冷房はエアコン", effH:0.88, copC:4.0, fuelH:"kerosene", fH:.33, fC:.58, lv:0,
       desc:"灯油を燃やして暖める昔ながらの暖房。パワーはありますが換気が必要です。",
       merits:["立ち上がりが速く強力","本体が安い"],
       cares:["灯油の給油・買い出しが大変","水蒸気で結露しやすい","こまめな換気が必要"]},
-    {name:"ガス温水床暖房", spec:"冷房はエアコン", effH:0.85, copC:4.0, fuelH:"gas", fH:.5, fC:.6, lv:2,
+    {name:"ガス温水床暖房", spec:"冷房はエアコン", effH:0.85, copC:4.0, fuelH:"gas", fH:.37, fC:.58, lv:2,
       desc:"ガスで沸かした温水を床に循環させる暖房。足元からの心地よさが特長です。",
       merits:["足元から暖かく乾燥しにくい","静かでホコリを舞い上げない"],
       cares:["ガス代がかさみやすい","敷設した部屋しか暖まらない"]},
-    {name:"パッシブエアコン", spec:"OMソーラー社の全館空調", copH:3.8, copC:4.5, fuelH:"elec", fH:.62, fC:.85, lv:3,
+    {name:"パッシブエアコン", spec:"OMソーラー社の全館空調", copH:3.8, copC:4.5, fuelH:"elec", fH:.45, fC:.82, lv:3,
       desc:"小屋裏に設置した専用エアコン1台とダクトで、冬は床下から・夏は天井から家全体を空調するOMソーラー社の全館空調システムです。",
       merits:["家中の温度差が小さくヒートショック対策に","各室にエアコン不要で意匠すっきり","24時間自動運転で手間いらず"],
       cares:["高断熱の家であることが前提","全館連続運転のため部屋別暖房より使用量は増えることも","グリル清掃など定期的な手入れ"]},
-    {name:"OMソーラー", spec:"太陽熱で床から暖房", copH:3.2, copC:4.0, fuelH:"elec", fH:.6, fC:.6, om:true, fan:250, dhwCredit:.25, coolCredit:.1, lv:3,
+    {name:"OMソーラー", spec:"太陽熱で床から暖房", copH:3.2, copC:4.0, fuelH:"elec", fH:.44, fC:.58, om:true, fan:250, dhwCredit:.25, coolCredit:.1, lv:3,
       desc:"屋根の集熱面で温めた空気を床下に送り、蓄熱コンクリートに蓄えながら家全体を床から穏やかに暖める空気集熱式ソーラーシステム。オプションのお湯採りをつければ、春〜秋は太陽熱でお湯もつくれます。",
       merits:["晴れた冬の昼〜夜は太陽の熱で暖房","床からの輻射で足元から暖かい","常に新鮮な外気を取り込みながら暖房","春〜秋はお湯採り(オプション)で給湯費も削減"],
       cares:["天候に左右されるため補助暖房と併用","南向きの屋根など集熱条件が必要","導入コストがかかる"]},
-    {name:"OMX", spec:"太陽熱×全館空調×給湯", copH:4.0, copC:4.5, fuelH:"elec", fH:.62, fC:.85, om:true, dhwCredit:.2, forceHx:true, lv:3,
+    {name:"OMX", spec:"太陽熱×全館空調×給湯", copH:4.0, copC:4.5, fuelH:"elec", fH:.45, fC:.82, om:true, dhwCredit:.2, forceHx:true, lv:3,
       desc:"発電と集熱を同時に行うPVTパネルとヒートポンプを組み合わせ、全館空調・熱交換換気・給湯までを1つに統合したOMソーラー社の最新システムです。",
       merits:["太陽の電気と熱を両方使う(PVT)","一年中、家中の温度差が小さい","冷房の排熱でお湯をつくり給湯費を削減","熱交換換気を内蔵"],
       cares:["高断熱の家であることが前提","屋根の日当たり条件が必要","導入コストがかかる"]},
@@ -875,7 +892,8 @@ function calc(parts, s=state){
   const F = s.area / s.stories;
   const per = Math.sqrt(F) * 4;
   const Awin  = s.area * 0.14;
-  const AwallG= per * (s.ceilH+0.3) * s.stories;
+  const floorH = s.ceilH + 0.4;              // 階高 = 天井高 + 床/天井ふところ
+  const AwallG= per * floorH * s.stories;
   const Awall = Math.max(AwallG - Awin, 1);
   const Aceil = F, Afloor = F;
   const Aenv  = Aceil + Afloor + AwallG;
@@ -897,32 +915,38 @@ function calc(parts, s=state){
   };
   const Uc = uOf("ceiling", oc.u), Uw = uOf("wall", ow.u), Uf = uOf("floor", of_.u);
 
-  // 外皮熱損失 [W/K](床は温度差係数0.7、熱橋補正は構造による: 軸組1.10/枠組1.14)
+  // 外皮熱損失 [W/K]。熱橋補正は不透明部のみに掛ける(窓U値は枠込みのため対象外)。
+  // 床は外気に通じる床下想定で温度差係数0.7。熱橋補正は構造による: 軸組1.10/枠組1.14
   const bridge = s.structure===1 ? 1.14 : 1.10;
-  const qCeil = Uc*Aceil, qWall = Uw*Awall, qFloor = Uf*Afloor*0.7, qWin = owin.u*Awin;
-  const q = (qCeil + qWall + qFloor + qWin) * bridge;
+  const qCeil = Uc*Aceil*bridge, qWall = Uw*Awall*bridge, qFloor = Uf*Afloor*0.7*bridge, qWin = owin.u*Awin;
+  const q = qCeil + qWall + qFloor + qWin;
   const ua = q / Aenv;
 
   // 日よけ(冷房期の日射カット)
   const shadeF = SHADES[s.adv.shade].f;
 
-  // ηAC値(冷房期の平均日射熱取得率・簡易。0.55=方位の平均補正、日よけを反映)
-  const etaAC = ((owin.g*Awin*0.93*0.55*shadeF) + 0.034*(Uc*Aceil + Uw*Awall + Uf*Afloor)) / Aenv * 100;
+  // ηAC値(冷房期の平均日射熱取得率・簡易)。窓は日射熱取得×面積、
+  // 不透明部は日射熱取得率≒0.034×U(床は日射が当たらないため除外)。0.55=方位の平均補正
+  const etaAC = ((owin.g*Awin*0.93*0.55*shadeF) + 0.034*(Uc*Aceil + Uw*Awall)) / Aenv * 100;
 
   // 換気熱損失(OMXは熱交換換気を内蔵)
   const hx = oh.forceHx ? 0.35 : ov.f;
   const qv = 0.35 * 0.5 * (s.area*s.ceilH) * hx;
 
   // 運転スケジュール(24時間全館なら係数を引き上げ)
-  const fH = s.sched===1 ? Math.max(oh.fH, .62) : oh.fH;
-  const fC = s.sched===1 ? Math.max(oh.fC, .85) : oh.fC;
+  const fH = s.sched===1 ? Math.max(oh.fH, .45) : oh.fH;
+  const fC = s.sched===1 ? Math.max(oh.fC, .82) : oh.fC;
 
-  // 暖房負荷(OM系は太陽熱の分担率で低減)
+  // 暖房負荷[kWh/年] = 熱損失係数[W/K] × 暖房度日[K・日] × 24[h/日] ÷ 1000
+  //                    × 運転係数(部分間歇0.33〜全館連続0.45)。OM系は太陽熱の分担率で低減
   const fs = oh.om ? R.omfs : 0;
   const loadH = (q + qv) * R.hdd * 24/1000 * fH * (1-fs);
-  // 冷房負荷(日よけで日射分をカット。OMソーラーは夏の夜間換気で1割減)
-  const loadC = ((q + qv) * R.cdd * 24/1000 + s.area * R.csol * (owin.g/0.7) * shadeF / 0.6)
-                * fC * (1-(oh.coolCredit||0));
+
+  // 冷房負荷[kWh/年] = (貫流・換気による熱取得 + 窓からの日射熱取得) × 運転係数
+  //                    OMソーラーは夏の夜間換気で1割減
+  const gainC_trans = (q + qv) * R.cdd * 24/1000;                       // 貫流+換気
+  const gainC_solar = s.area * R.csol * (owin.g/0.7) * shadeF;          // 窓の日射(日よけで低減)
+  const loadC = (gainC_trans + gainC_solar) * fC * (1-(oh.coolCredit||0));
 
   const eH = (oh.copH ? loadH/oh.copH : loadH/oh.effH) + (oh.fan||0);
   const costH = eH * PRICE[oh.fuelH];
@@ -937,13 +961,16 @@ function calc(parts, s=state){
   const eW = od.cop ? hwDemand/od.cop : hwDemand/od.eff;
   const costW = eW * PRICE[od.fuel];
 
-  // 家電・調理・照明(人感センサー・調光で照明▲20%)+換気ファン
-  const lightKwh = ol.kwh * (s.adv.lightSens ? 0.8 : 1);
-  const ventFan = oh.forceHx ? 250 : ov.fan;
-  const eBase = (1250 + 320*s.family) + 250 + lightKwh + ventFan;
+  // 照明(人感センサー・調光で▲20%)・換気ファン・家電/調理
+  const eLight = ol.kwh * (s.adv.lightSens ? 0.8 : 1);   // 照明(一次エネ対象)
+  const ventFan = oh.forceHx ? 250 : ov.fan;             // 換気ファン(一次エネ対象)
+  // 家電・調理(その他=一次エネ対象外)。総合エネルギー統計の世帯当たり
+  // 「厨房+動力・照明他」(2023年度 約3,400kWh/世帯・平均2.88人)に整合するよう設定
+  const eAppliance = 1500 + 350*s.family + 300;
+  const eBase = eLight + ventFan + eAppliance;
   const costB = eBase * PRICE.elec;
 
-  // 燃料別kWh
+  // 燃料別kWh(全消費。光熱費・CO2用)
   const kwhBy = {elec:eC+eBase, gas:0, kerosene:0};
   kwhBy[oh.fuelH] += eH;
   kwhBy[od.fuel] += eW;
@@ -962,8 +989,14 @@ function calc(parts, s=state){
   co2 -= selfUse*CO2F.elec;
   co2 = Math.max(co2, 0);
 
-  // 一次エネルギー(太陽光を除く設計値)[GJ/年]
-  const primaryGJ = (kwhBy.elec*PRIM.elec + kwhBy.gas*PRIM.gas + kwhBy.kerosene*PRIM.kerosene) * 3.6/1000;
+  // 設計一次エネルギー消費量 [GJ/年](建築物省エネ法のBEI対象=暖冷房・換気・給湯・照明。
+  // 家電・調理=その他は対象外。太陽光の創エネは差し引かない)
+  const regBy = {elec:eC+eLight+ventFan, gas:0, kerosene:0};
+  regBy[oh.fuelH] += eH;
+  regBy[od.fuel] += eW;
+  const primaryGJ = (regBy.elec*PRIM.elec + regBy.gas*PRIM.gas + regBy.kerosene*PRIM.kerosene) * 3.6/1000;
+  // 家電・調理を含む全体の一次エネ(参考表示用)
+  const primaryTotalGJ = primaryGJ + eAppliance*PRIM.elec*3.6/1000;
 
   // 断熱等級判定
   let grade = null;
@@ -982,7 +1015,7 @@ function calc(parts, s=state){
   // 部位別熱損失(換気込みの内訳)
   const loss = { 天井:qCeil, 壁:qWall, 床:qFloor, 窓:qWin, 換気:qv };
 
-  return {region,R,ua,etaAC,grade,loadH,loadC,costH,costC,costW,costB,gross,pvBenefit,gen,total,co2,monthly,loss,primaryGJ};
+  return {region,R,ua,etaAC,grade,loadH,loadC,costH,costC,costW,costB,gross,pvBenefit,gen,total,co2,monthly,loss,primaryGJ,primaryTotalGJ};
 }
 
 /* ================================================================
@@ -1328,10 +1361,14 @@ function renderSheet(){
   }
   const part = OPT[key];
   const cur = calc(state.parts);
+  // カードを選ぶとその部位の「くわしく設定」は標準に戻るため、
+  // 差額プレビューも同じ条件(その部位のadvを外した状態)で試算する
+  const isIns = (key==="ceiling"||key==="wall"||key==="floor");
+  const trialState = isIns ? {...state, adv:{...state.adv, [key]:null}} : state;
   let cards = "";
   part.opts.forEach((o,i)=>{
     const trial = {...state.parts, [key]:i};
-    const t = calc(trial);
+    const t = calc(trial, trialState);
     const d = t.total - cur.total;
     let deltaHtml;
     if(i===state.parts[key]) deltaHtml = `<span class="delta now">—</span>`;
@@ -1403,10 +1440,17 @@ function advHTML(key){
 /* ================================================================
    結果パネル
    ================================================================ */
+/* 比較用の基準状態:同じ地域・広さ・家族・使い方のまま、
+   仕様まわりの「くわしく設定」だけを標準に戻す(設計側の設定が基準側へ漏れないように) */
+function baselineState(){
+  return {...state, adv:{ceiling:null,wall:null,floor:null,shade:0,dhwSave:0,lightSens:0,pvDir:0,battery:0}};
+}
+
 function renderResults(){
   const r = calc(state.parts);
-  const base = calc(ERAS[state.era].parts);
-  const ref = calc(REF_PARTS);
+  const bs = baselineState();
+  const base = calc(ERAS[state.era].parts, bs);
+  const ref = calc(REF_PARTS, bs);
   const bei = r.primaryGJ / ref.primaryGJ;
 
   if(r.total < 0){
@@ -1442,8 +1486,9 @@ function renderResults(){
   let beiGrade = "基準未満";
   if(bei<=0.8) beiGrade = "一次エネ等級6相当"; else if(bei<=0.9) beiGrade = "一次エネ等級5相当"; else if(bei<=1.0) beiGrade = "一次エネ等級4相当";
   $("energyRows").innerHTML = `
-    <div class="row"><span>設計一次エネルギー</span><b>${r.primaryGJ.toFixed(1)} GJ/年</b></div>
-    <div class="row"><span>省エネ基準の家との比(BEI相当)</span><b>${beiPct}%${bei<=1?` ・ ${beiGrade}`:""}</b></div>`;
+    <div class="row"><span>設計一次エネルギー<small style="color:var(--mid)">(暖冷房・換気・給湯・照明)</small></span><b>${r.primaryGJ.toFixed(1)} GJ/年</b></div>
+    <div class="row"><span>省エネ基準の家との比(BEI相当)</span><b>${beiPct}%${bei<=1?` ・ ${beiGrade}`:""}</b></div>
+    <div class="row"><span>家電・調理を含む合計</span><b>${r.primaryTotalGJ.toFixed(1)} GJ/年</b></div>`;
 
   renderLossBar(r);
   renderChart(r);
@@ -1573,11 +1618,13 @@ function goalParts(gl){
 
 function renderGoals(){
   const cur = calc(state.parts);
+  // ゴールを押すと断熱の「くわしく設定」は標準に戻るため、プレビューも同条件で試算する
+  const goalState = {...state, adv:{...state.adv, ceiling:null, wall:null, floor:null}};
   $("goals").innerHTML = GOALS.map((gl,i)=>{
     let trialParts;
     if(gl.reset) trialParts = {...ERAS[state.era].parts};
     else trialParts = {...state.parts, ...goalParts(gl)};
-    const t = calc(trialParts);
+    const t = calc(trialParts, goalState);
     const d = t.total - cur.total;
     let sub = "—";
     if(d<-500) sub = `▼${yenAbs(d)}円/年 おトク`;
@@ -1738,7 +1785,7 @@ function buildHouse(){
   const W = Math.sqrt(s.area/s.stories);       // 間口(m)
   const D = W;                                  // 奥行
   const baseH = 0.5;
-  const hs = s.ceilH + 0.45;                    // 階高
+  const hs = s.ceilH + 0.4;                     // 階高(calc の floorH と同じ定義)
   const wallH = baseH + hs*s.stories;           // 壁上端
   const roofRise = (W/2)*0.5;                   // 5寸勾配相当
   const over = 0.65;                            // 軒の出
@@ -2264,8 +2311,11 @@ function renderPanel3d(part){
   const i = state.parts[part];
   const o = def.opts[i];
   const cur = calc(state.parts);
+  // 選び直すとその部位の「くわしく設定」は標準に戻るため、差額も同条件で試算する
+  const isIns3 = (part==="ceiling"||part==="wall"||part==="floor");
+  const chipState = isIns3 ? {...state, adv:{...state.adv, [part]:null}} : state;
   const chips = def.opts.map((op,j)=>{
-    const t = calc({...state.parts,[part]:j});
+    const t = calc({...state.parts,[part]:j}, chipState);
     const d = t.total - cur.total;
     let od = "—";
     if(j!==i){
@@ -2517,6 +2567,7 @@ function init(){
     }
     const c=e.target.closest(".opt-chip"); if(!c) return;
     const part=c.dataset.part, idx=+c.dataset.i;
+    if(part==="ceiling"||part==="wall"||part==="floor") state.adv[part]=null; // 2D側と同じくカード選択は標準仕様に戻す
     state.parts[part]=idx;
     renderAll();          // 2D側・HUDを更新
     buildHouse();         // 3Dの家を作り直し
